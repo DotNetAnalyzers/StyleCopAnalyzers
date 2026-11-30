@@ -37,12 +37,16 @@ namespace StyleCop.Analyzers.Lightup
 
         public bool Equals(ImmutableArrayWrapper<T>? other)
         {
+#pragma warning disable CA1065 // Do not raise exceptions in unexpected locations
             throw new NotImplementedException();
+#pragma warning restore CA1065 // Do not raise exceptions in unexpected locations
         }
 
         public override bool Equals(object obj)
         {
+#pragma warning disable CA1065 // Do not raise exceptions in unexpected locations
             throw new NotImplementedException();
+#pragma warning restore CA1065 // Do not raise exceptions in unexpected locations
         }
 
         public Enumerator GetEnumerator()
