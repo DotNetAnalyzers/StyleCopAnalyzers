@@ -13,7 +13,7 @@ internal static class BracelessIfStatementHelper
     internal static bool IsAllowed(StatementSyntax statement, BracelessIfStatements option)
     {
         if (option == BracelessIfStatements.Off
-            || !(statement.Parent is IfStatementSyntax ifStatement)
+            || statement.Parent is not IfStatementSyntax ifStatement
             || ifStatement.Else != null
             || ifStatement.Parent.IsKind(SyntaxKind.ElseClause))
         {

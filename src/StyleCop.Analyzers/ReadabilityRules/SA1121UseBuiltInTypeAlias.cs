@@ -135,7 +135,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(ReadabilityResources.SA1121Description), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.ReadabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink, WellKnownDiagnosticTags.Unnecessary);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.ReadabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink, WellKnownDiagnosticTags.Unnecessary);
 
         private static readonly Action<CompilationStartAnalysisContext> CompilationStartAction = HandleCompilationStart;
 
@@ -158,16 +158,10 @@ namespace StyleCop.Analyzers.ReadabilityRules
             context.RegisterSyntaxNodeAction(analyzer.HandleIdentifierNameSyntax, SyntaxKind.IdentifierName);
         }
 
-        private sealed class Analyzer
+        private sealed class Analyzer(UsingAliasCache usingAliasCache, bool supportsNativeSizedIntegers)
         {
-            private readonly UsingAliasCache usingAliasCache;
-            private readonly bool supportsNativeSizedIntegers;
-
-            public Analyzer(UsingAliasCache usingAliasCache, bool supportsNativeSizedIntegers)
-            {
-                this.usingAliasCache = usingAliasCache;
-                this.supportsNativeSizedIntegers = supportsNativeSizedIntegers;
-            }
+            private readonly UsingAliasCache usingAliasCache = usingAliasCache;
+            private readonly bool supportsNativeSizedIntegers = supportsNativeSizedIntegers;
 
             public void HandleIdentifierNameSyntax(SyntaxNodeAnalysisContext context, StyleCopSettings settings)
             {

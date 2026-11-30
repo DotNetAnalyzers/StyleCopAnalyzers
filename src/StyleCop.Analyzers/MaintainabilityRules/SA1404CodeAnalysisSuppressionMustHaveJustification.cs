@@ -47,7 +47,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(MaintainabilityResources.SA1404Description), MaintainabilityResources.ResourceManager, typeof(MaintainabilityResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly Action<CompilationStartAnalysisContext> CompilationStartAction = HandleCompilationStart;
 
@@ -73,20 +73,15 @@ namespace StyleCop.Analyzers.MaintainabilityRules
         /// <summary>
         /// This class holds analyzer state information for analysis within a particular <see cref="Compilation"/>.
         /// </summary>
-        private sealed class AnalyzerInstance
+        private sealed class AnalyzerInstance(UsingAliasCache usingAliasCache)
         {
-            private readonly UsingAliasCache usingAliasCache;
+            private readonly UsingAliasCache usingAliasCache = usingAliasCache;
 
             /// <summary>
             /// A lazily-initialized reference to <see cref="SuppressMessageAttribute"/> within the context of a
             /// particular <see cref="Compilation"/>.
             /// </summary>
             private INamedTypeSymbol? suppressMessageAttribute;
-
-            public AnalyzerInstance(UsingAliasCache usingAliasCache)
-            {
-                this.usingAliasCache = usingAliasCache;
-            }
 
             public void HandleAttributeNode(SyntaxNodeAnalysisContext context)
             {
@@ -95,7 +90,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 // Return fast if the name doesn't match and the file doesn't contain any using alias directives
                 if (!this.usingAliasCache.ContainsUsingAlias(attribute.SyntaxTree, context.SemanticModel, context.CancellationToken))
                 {
-                    if (!(attribute.Name is SimpleNameSyntax simpleNameSyntax))
+                    if (attribute.Name is not SimpleNameSyntax simpleNameSyntax)
                     {
                         if (attribute.Name is AliasQualifiedNameSyntax aliasQualifiedNameSyntax)
                         {
@@ -119,10 +114,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 ISymbol symbol = symbolInfo.Symbol;
                 if (symbol != null)
                 {
-                    if (this.suppressMessageAttribute == null)
-                    {
-                        this.suppressMessageAttribute = context.SemanticModel.Compilation.GetTypeByMetadataName(typeof(SuppressMessageAttribute).FullName);
-                    }
+                    this.suppressMessageAttribute ??= context.SemanticModel.Compilation.GetTypeByMetadataName(typeof(SuppressMessageAttribute).FullName);
 
                     if (Equals(symbol.ContainingType, this.suppressMessageAttribute))
                     {

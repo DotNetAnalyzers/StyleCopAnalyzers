@@ -14,16 +14,12 @@ using StyleCop.Analyzers.Lightup;
 /// <strong>.editorconfig</strong>/<strong>.globalconfig</strong> keys, in the order given. All settings must be
 /// read through this type so that every setting is available from every source.
 /// </summary>
-internal readonly struct SettingsReader
+/// <param name="json">The <strong>stylecop.json</strong> object, or <see langword="null"/> if there is none.</param>
+/// <param name="options">The analyzer config options.</param>
+internal readonly struct SettingsReader(JsonObject? json, AnalyzerConfigOptionsWrapper options)
 {
-    private readonly JsonObject? json;
-    private readonly AnalyzerConfigOptionsWrapper options;
-
-    public SettingsReader(JsonObject? json, AnalyzerConfigOptionsWrapper options)
-    {
-        this.json = json;
-        this.options = options;
-    }
+    private readonly JsonObject? json = json;
+    private readonly AnalyzerConfigOptionsWrapper options = options;
 
     public bool? GetBoolean(string jsonKey, string editorConfigKey)
     {

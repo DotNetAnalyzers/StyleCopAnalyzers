@@ -48,10 +48,8 @@ namespace LightJson.Serialization
                 throw new ArgumentNullException(nameof(source));
             }
 
-            using (var reader = new StringReader(source))
-            {
-                return Parse(reader);
-            }
+            using var reader = new StringReader(source);
+            return Parse(reader);
         }
 
         private string ReadJsonKey()
@@ -321,7 +319,7 @@ namespace LightJson.Serialization
 
         private JsonObject ReadObject()
         {
-            return this.ReadObject(new JsonObject());
+            return this.ReadObject([]);
         }
 
         private JsonObject ReadObject(JsonObject jsonObject)
@@ -396,7 +394,7 @@ namespace LightJson.Serialization
 
         private JsonArray ReadArray()
         {
-            return this.ReadArray(new JsonArray());
+            return this.ReadArray([]);
         }
 
         private JsonArray ReadArray(JsonArray jsonArray)

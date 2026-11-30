@@ -22,7 +22,7 @@ namespace LightJson
         /// </summary>
         public JsonArray()
         {
-            this.items = new List<JsonValue>();
+            this.items = [];
         }
 
         /// <summary>
@@ -164,14 +164,9 @@ namespace LightJson
             return this.GetEnumerator();
         }
 
-        private class JsonArrayDebugView
+        private class JsonArrayDebugView(JsonArray jsonArray)
         {
-            private readonly JsonArray jsonArray;
-
-            public JsonArrayDebugView(JsonArray jsonArray)
-            {
-                this.jsonArray = jsonArray;
-            }
+            private readonly JsonArray jsonArray = jsonArray;
 
             [DebuggerBrowsable(DebuggerBrowsableState.RootHidden)]
             public JsonValue[] Items

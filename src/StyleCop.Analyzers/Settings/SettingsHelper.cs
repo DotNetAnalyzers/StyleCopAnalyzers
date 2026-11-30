@@ -224,7 +224,7 @@ namespace StyleCop.Analyzers
                     var analyzerConfigOptions = options.AnalyzerConfigOptionsProvider().GetOptions(tree);
                     try
                     {
-                        settings = new StyleCopSettings(new JsonObject(), analyzerConfigOptions);
+                        settings = new StyleCopSettings([], analyzerConfigOptions);
                     }
                     catch (InvalidSettingsException) when (failureBehavior == DeserializationFailureBehavior.ReturnDefaultSettings)
                     {
@@ -313,17 +313,11 @@ namespace StyleCop.Analyzers
             return new Lazy<JsonValue>(() => JsonReader.Parse(text.ToString()));
         }
 
-        public class SettingsFile
+        public class SettingsFile(string filePath, Lazy<JsonValue> content)
         {
-            public SettingsFile(string filePath, Lazy<JsonValue> content)
-            {
-                this.FilePath = filePath;
-                this.Content = content;
-            }
+            public string FilePath { get; } = filePath;
 
-            public string FilePath { get; }
-
-            public Lazy<JsonValue> Content { get; }
+            public Lazy<JsonValue> Content { get; } = content;
         }
     }
 }

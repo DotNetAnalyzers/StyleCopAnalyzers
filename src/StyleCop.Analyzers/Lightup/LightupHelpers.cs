@@ -17,13 +17,13 @@ namespace StyleCop.Analyzers.Lightup
     internal static class LightupHelpers
     {
         private static readonly ConcurrentDictionary<Type, ConcurrentDictionary<Type, bool>> SupportedObjectWrappers
-            = new ConcurrentDictionary<Type, ConcurrentDictionary<Type, bool>>();
+            = new();
 
         private static readonly ConcurrentDictionary<Type, ConcurrentDictionary<SyntaxKind, bool>> SupportedSyntaxWrappers
-            = new ConcurrentDictionary<Type, ConcurrentDictionary<SyntaxKind, bool>>();
+            = new();
 
         private static readonly ConcurrentDictionary<Type, ConcurrentDictionary<OperationKind, bool>> SupportedOperationWrappers
-            = new ConcurrentDictionary<Type, ConcurrentDictionary<OperationKind, bool>>();
+            = new();
 
         public static bool SupportsCSharp7 { get; }
             = Enum.GetNames(typeof(LanguageVersion)).Contains(nameof(LanguageVersionEx.CSharp7));
@@ -153,7 +153,7 @@ namespace StyleCop.Analyzers.Lightup
         // Required properties are only read on instances of the supported wrapped type.
         internal static Func<TOperation, TProperty> CreateOperationPropertyAccessor<TOperation, TProperty>(Type? type, string propertyName)
         {
-            TProperty FallbackAccessor(TOperation syntax)
+            static TProperty FallbackAccessor(TOperation syntax)
             {
                 if (syntax == null)
                 {
@@ -236,7 +236,7 @@ namespace StyleCop.Analyzers.Lightup
             var constructor = typeof(NullabilityInfo).GetTypeInfo().DeclaredConstructors
                 .Single(c => c.GetParameters().Length == 2);
             var body = Expression.Block(
-                new[] { nullabilityInfoVariable },
+                [nullabilityInfoVariable],
                 Expression.Assign(nullabilityInfoVariable, Expression.Property(instance, property)),
                 Expression.New(
                     constructor,
@@ -252,7 +252,7 @@ namespace StyleCop.Analyzers.Lightup
 
         internal static Func<TOperation, ImmutableArray<IOperation>> CreateOperationListPropertyAccessor<TOperation>(Type? type, string propertyName)
         {
-            ImmutableArray<IOperation> FallbackAccessor(TOperation syntax)
+            static ImmutableArray<IOperation> FallbackAccessor(TOperation syntax)
             {
                 if (syntax == null)
                 {
@@ -299,7 +299,7 @@ namespace StyleCop.Analyzers.Lightup
                     : Expression.Convert(syntaxParameter, type);
             Expression propertyAccess = Expression.Call(instance, property.GetMethod);
 
-            var unboundCastUpMethod = typeof(ImmutableArray<IOperation>).GetTypeInfo().GetDeclaredMethod(nameof(ImmutableArray<IOperation>.CastUp));
+            var unboundCastUpMethod = typeof(ImmutableArray<IOperation>).GetTypeInfo().GetDeclaredMethod(nameof(ImmutableArray<>.CastUp));
             var boundCastUpMethod = unboundCastUpMethod.MakeGenericMethod(propertyOperationType);
 
             Expression<Func<TOperation, ImmutableArray<IOperation>>> expression =
@@ -340,7 +340,7 @@ namespace StyleCop.Analyzers.Lightup
 
         internal static Func<TSyntax, TProperty> CreateSyntaxPropertyAccessor<TSyntax, TProperty>(Type? type, string propertyName, Func<TSyntax, TProperty>? fallbackAccessor = null)
         {
-            TProperty FallbackAccessor(TSyntax syntax)
+            static TProperty FallbackAccessor(TSyntax syntax)
             {
                 if (syntax == null)
                 {
@@ -718,7 +718,7 @@ namespace StyleCop.Analyzers.Lightup
 
         internal static Func<T, TArg1, TArg2, ImmutableArrayWrapper<TResult>> CreateImmutableArrayMethodAccessor<T, TArg1, TArg2, TResult>(Type? type, Type argumentType1, Type argumentType2, string methodName)
         {
-            ImmutableArrayWrapper<TResult> FallbackAccessor(T instance, TArg1 arg1, TArg2 arg2)
+            static ImmutableArrayWrapper<TResult> FallbackAccessor(T instance, TArg1 arg1, TArg2 arg2)
             {
                 if (instance == null)
                 {
@@ -817,7 +817,7 @@ namespace StyleCop.Analyzers.Lightup
 
         internal static Func<TSyntax, SeparatedSyntaxListWrapper<TProperty>> CreateSeparatedSyntaxListPropertyAccessor<TSyntax, TProperty>(Type? type, string propertyName)
         {
-            SeparatedSyntaxListWrapper<TProperty> FallbackAccessor(TSyntax syntax)
+            static SeparatedSyntaxListWrapper<TProperty> FallbackAccessor(TSyntax syntax)
             {
                 if (syntax == null)
                 {
@@ -877,7 +877,7 @@ namespace StyleCop.Analyzers.Lightup
 
         internal static Func<TSyntax, TProperty?, TSyntax> CreateSyntaxWithPropertyAccessor<TSyntax, TProperty>(Type? type, string propertyName, Func<TSyntax, TProperty?, TSyntax>? fallbackAccessor = null)
         {
-            TSyntax FallbackAccessor(TSyntax syntax, TProperty? newValue)
+            static TSyntax FallbackAccessor(TSyntax syntax, TProperty? newValue)
             {
                 if (syntax == null)
                 {
@@ -943,7 +943,7 @@ namespace StyleCop.Analyzers.Lightup
 
         internal static Func<TSyntax, SeparatedSyntaxListWrapper<TProperty>?, TSyntax> CreateSeparatedSyntaxListWithPropertyAccessor<TSyntax, TProperty>(Type? type, string propertyName)
         {
-            TSyntax FallbackAccessor(TSyntax syntax, SeparatedSyntaxListWrapper<TProperty>? newValue)
+            static TSyntax FallbackAccessor(TSyntax syntax, SeparatedSyntaxListWrapper<TProperty>? newValue)
             {
                 if (syntax == null)
                 {
@@ -998,7 +998,7 @@ namespace StyleCop.Analyzers.Lightup
                     ? (Expression)syntaxParameter
                     : Expression.Convert(syntaxParameter, type);
 
-            var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<TProperty>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<TProperty>.UnderlyingList));
+            var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<TProperty>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
             Expression value = Expression.Convert(
                 Expression.Call(valueParameter, underlyingListProperty.GetMethod),
                 property.PropertyType);

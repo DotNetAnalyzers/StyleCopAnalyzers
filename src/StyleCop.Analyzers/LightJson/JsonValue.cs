@@ -20,7 +20,7 @@ namespace LightJson
         /// <summary>
         /// Represents a null JsonValue.
         /// </summary>
-        public static readonly JsonValue Null = new JsonValue(JsonValueType.Null, default, null);
+        public static readonly JsonValue Null = new(JsonValueType.Null, default, null);
 
         private readonly JsonValueType type;
         private readonly object? reference;
@@ -847,14 +847,9 @@ namespace LightJson
             }
         }
 
-        private class JsonValueDebugView
+        private class JsonValueDebugView(JsonValue jsonValue)
         {
-            private readonly JsonValue jsonValue;
-
-            public JsonValueDebugView(JsonValue jsonValue)
-            {
-                this.jsonValue = jsonValue;
-            }
+            private readonly JsonValue jsonValue = jsonValue;
 
             [DebuggerBrowsable(DebuggerBrowsableState.RootHidden)]
             public JsonObject? ObjectView

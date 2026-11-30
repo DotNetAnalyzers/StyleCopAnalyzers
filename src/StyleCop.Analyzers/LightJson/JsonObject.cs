@@ -21,7 +21,7 @@ namespace LightJson
         /// </summary>
         public JsonObject()
         {
-            this.properties = new Dictionary<string, JsonValue>();
+            this.properties = [];
         }
 
         /// <summary>
@@ -195,14 +195,9 @@ namespace LightJson
             return this.GetEnumerator();
         }
 
-        private class JsonObjectDebugView
+        private class JsonObjectDebugView(JsonObject jsonObject)
         {
-            private readonly JsonObject jsonObject;
-
-            public JsonObjectDebugView(JsonObject jsonObject)
-            {
-                this.jsonObject = jsonObject;
-            }
+            private readonly JsonObject jsonObject = jsonObject;
 
             [DebuggerBrowsable(DebuggerBrowsableState.RootHidden)]
             public KeyValuePair[] Keys
@@ -223,19 +218,13 @@ namespace LightJson
             }
 
             [DebuggerDisplay("{value.ToString(),nq}", Name = "{key}", Type = "JsonValue({Type})")]
-            public class KeyValuePair
+            public class KeyValuePair(string key, JsonValue value)
             {
                 [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-                private readonly string key;
+                private readonly string key = key;
 
                 [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-                private readonly JsonValue value;
-
-                public KeyValuePair(string key, JsonValue value)
-                {
-                    this.key = key;
-                    this.value = value;
-                }
+                private readonly JsonValue value = value;
 
                 [DebuggerBrowsable(DebuggerBrowsableState.RootHidden)]
                 public object View
