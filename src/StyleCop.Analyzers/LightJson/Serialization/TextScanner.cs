@@ -9,19 +9,14 @@ namespace LightJson.Serialization
     /// <summary>
     /// Represents a text scanner that reads one character at a time.
     /// </summary>
-    internal sealed class TextScanner
+    /// <remarks>
+    /// <para>Initializes a new instance of the <see cref="TextScanner"/> class.</para>
+    /// </remarks>
+    /// <param name="reader">The TextReader to read the text.</param>
+    internal sealed class TextScanner(TextReader reader)
     {
-        private readonly TextReader reader;
+        private readonly TextReader reader = reader;
         private TextPosition position;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TextScanner"/> class.
-        /// </summary>
-        /// <param name="reader">The TextReader to read the text.</param>
-        public TextScanner(TextReader reader)
-        {
-            this.reader = reader;
-        }
 
         /// <summary>
         /// Gets the position of the scanner within the text.

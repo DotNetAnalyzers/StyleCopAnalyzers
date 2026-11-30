@@ -16,7 +16,7 @@ namespace StyleCop.Analyzers.Helpers
     /// </summary>
     internal static class AccessLevelHelper
     {
-        private static readonly Dictionary<AccessLevel, string> AccessLevelNames = new Dictionary<AccessLevel, string>
+        private static readonly Dictionary<AccessLevel, string> AccessLevelNames = new()
         {
             [AccessLevel.NotSpecified] = "unspecified access",
             [AccessLevel.Public] = "public",
@@ -169,7 +169,7 @@ namespace StyleCop.Analyzers.Helpers
                     return Accessibility.Public;
                 }
 
-                return !(syntax.Parent is BaseTypeDeclarationSyntax) ? Accessibility.Internal : Accessibility.Private;
+                return syntax.Parent is not BaseTypeDeclarationSyntax ? Accessibility.Internal : Accessibility.Private;
             }
 
             INamedTypeSymbol declaredSymbol = semanticModel.GetDeclaredSymbol(syntax, cancellationToken);
@@ -342,7 +342,7 @@ namespace StyleCop.Analyzers.Helpers
                 return Accessibility.Public;
             }
 
-            return !(syntax.Parent is BaseTypeDeclarationSyntax) ? Accessibility.Internal : Accessibility.Private;
+            return syntax.Parent is not BaseTypeDeclarationSyntax ? Accessibility.Internal : Accessibility.Private;
         }
 
         internal static Accessibility GetEffectiveAccessibility(this BaseTypeDeclarationSyntax syntax, SemanticModel semanticModel, CancellationToken cancellationToken)
@@ -356,7 +356,7 @@ namespace StyleCop.Analyzers.Helpers
                 return declaredAccessibility;
             }
 
-            if (!(syntax.Parent is BaseTypeDeclarationSyntax enclosingType))
+            if (syntax.Parent is not BaseTypeDeclarationSyntax enclosingType)
             {
                 return declaredAccessibility;
             }
@@ -376,7 +376,7 @@ namespace StyleCop.Analyzers.Helpers
                 return declaredAccessibility;
             }
 
-            if (!(syntax.Parent is BaseTypeDeclarationSyntax enclosingType))
+            if (syntax.Parent is not BaseTypeDeclarationSyntax enclosingType)
             {
                 return declaredAccessibility;
             }
@@ -396,7 +396,7 @@ namespace StyleCop.Analyzers.Helpers
                 return declaredAccessibility;
             }
 
-            if (!(syntax.Parent is BaseTypeDeclarationSyntax enclosingType))
+            if (syntax.Parent is not BaseTypeDeclarationSyntax enclosingType)
             {
                 return declaredAccessibility;
             }
@@ -416,7 +416,7 @@ namespace StyleCop.Analyzers.Helpers
                 return declaredAccessibility;
             }
 
-            if (!(syntax.Parent.Parent is BasePropertyDeclarationSyntax enclosingProperty))
+            if (syntax.Parent.Parent is not BasePropertyDeclarationSyntax enclosingProperty)
             {
                 return declaredAccessibility;
             }
@@ -436,7 +436,7 @@ namespace StyleCop.Analyzers.Helpers
                 return declaredAccessibility;
             }
 
-            if (!(syntax.Parent is BaseTypeDeclarationSyntax enclosingType))
+            if (syntax.Parent is not BaseTypeDeclarationSyntax enclosingType)
             {
                 return declaredAccessibility;
             }
@@ -468,7 +468,7 @@ namespace StyleCop.Analyzers.Helpers
                 return declaredAccessibility;
             }
 
-            if (!(syntax.Parent is BaseTypeDeclarationSyntax enclosingType))
+            if (syntax.Parent is not BaseTypeDeclarationSyntax enclosingType)
             {
                 return Accessibility.Internal;
             }

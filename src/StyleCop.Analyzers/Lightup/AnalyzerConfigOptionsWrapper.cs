@@ -16,7 +16,7 @@ namespace StyleCop.Analyzers.Lightup
         private static readonly Func<StringComparer?> KeyComparerAccessor = LightupHelpers.CreateStaticPropertyAccessor<StringComparer?>(WrappedType, nameof(KeyComparer));
         private static readonly TryGetValueAccessor<object, string, string> TryGetValueAccessor = LightupHelpers.CreateTryGetValueAccessor<object, string, string>(WrappedType, typeof(string), nameof(TryGetValue));
 
-        private static readonly string[] EmptyKeys = new string[0];
+        private static readonly string[] EmptyKeys = [];
 
         private readonly object? node;
 

@@ -82,7 +82,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
                                     ContainingNamespace:
                                     {
                                         Name: "Microsoft",
-                                        ContainingNamespace: { IsGlobalNamespace: true },
+                                        ContainingNamespace.IsGlobalNamespace: true,
                                     },
                                 },
                             },
@@ -904,7 +904,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
 
     internal sealed class RequirementContext
     {
-        private readonly Dictionary<Compilation, InheritedImplementationLookup> lookups = new();
+        private readonly Dictionary<Compilation, InheritedImplementationLookup> lookups = [];
 
         public bool MustRemainPublic(Compilation compilation, ISymbol symbol, CancellationToken cancellationToken)
         {
@@ -923,21 +923,16 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
     /// type can use as an implicit implementation. Built once per compilation, and only when a public
     /// member of an internal type survives the cheaper exemptions.
     /// </summary>
-    private sealed class InheritedImplementationLookup
+    private sealed class InheritedImplementationLookup(Compilation compilation)
     {
-        private readonly Compilation compilation;
+        private readonly Compilation compilation = compilation;
         private readonly object gate = new();
         private readonly object extensionGate = new();
-        private readonly Dictionary<ISymbol, bool> results = new();
-        private readonly Dictionary<ISymbol, bool> patternResults = new();
+        private readonly Dictionary<ISymbol, bool> results = [];
+        private readonly Dictionary<ISymbol, bool> patternResults = [];
         private Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>? implementersByBase;
         private HashSet<ISymbol>? boundPatternMembers;
         private List<ISymbol>? extensionAwaitableReceivers;
-
-        public InheritedImplementationLookup(Compilation compilation)
-        {
-            this.compilation = compilation;
-        }
 
         public bool RequiresPublic(ISymbol symbol, CancellationToken cancellationToken)
         {
@@ -1013,7 +1008,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
                     var key = baseType.OriginalDefinition;
                     if (!map.TryGetValue(key, out var derivedTypes))
                     {
-                        derivedTypes = new List<INamedTypeSymbol>();
+                        derivedTypes = [];
                         map.Add(key, derivedTypes);
                     }
 

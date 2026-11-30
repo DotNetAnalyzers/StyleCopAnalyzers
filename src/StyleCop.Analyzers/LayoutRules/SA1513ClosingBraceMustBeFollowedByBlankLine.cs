@@ -51,7 +51,7 @@ namespace StyleCop.Analyzers.LayoutRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(LayoutResources.SA1513Description), LayoutResources.ResourceManager, typeof(LayoutResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.LayoutRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.LayoutRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly Action<SyntaxTreeAnalysisContext> SyntaxTreeAction = HandleSyntaxTree;
 
@@ -76,16 +76,10 @@ namespace StyleCop.Analyzers.LayoutRules
             visitor.Visit(syntaxRoot);
         }
 
-        private class BracesVisitor : CSharpSyntaxWalker
+        private class BracesVisitor(SyntaxTreeAnalysisContext context) : CSharpSyntaxWalker(SyntaxWalkerDepth.Token)
         {
-            private readonly SyntaxTreeAnalysisContext context;
-            private readonly Stack<SyntaxToken> bracesStack = new Stack<SyntaxToken>();
-
-            public BracesVisitor(SyntaxTreeAnalysisContext context)
-                : base(SyntaxWalkerDepth.Token)
-            {
-                this.context = context;
-            }
+            private readonly SyntaxTreeAnalysisContext context = context;
+            private readonly Stack<SyntaxToken> bracesStack = new();
 
             public override void VisitToken(SyntaxToken token)
             {

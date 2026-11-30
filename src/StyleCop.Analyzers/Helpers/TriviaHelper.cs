@@ -553,21 +553,15 @@ namespace StyleCop.Analyzers.Helpers
         /// <summary>
         /// Helper class that merges two SyntaxTriviaLists with (hopefully) the lowest possible performance penalty.
         /// </summary>
-        internal readonly struct DualTriviaListHelper : IReadOnlyList<SyntaxTrivia>
+        /// <param name="part1">The first part of the trivia list.</param>
+        /// <param name="part2">The second part of the trivia list.</param>
+        internal readonly struct DualTriviaListHelper(SyntaxTriviaList part1, SyntaxTriviaList part2) : IReadOnlyList<SyntaxTrivia>
         {
-            private readonly SyntaxTriviaList part1;
-            private readonly int part1Count;
-            private readonly SyntaxTriviaList part2;
+            private readonly SyntaxTriviaList part1 = part1;
+            private readonly int part1Count = part1.Count;
+            private readonly SyntaxTriviaList part2 = part2;
 
-            public DualTriviaListHelper(SyntaxTriviaList part1, SyntaxTriviaList part2)
-            {
-                this.part1 = part1;
-                this.part2 = part2;
-                this.part1Count = part1.Count;
-                this.Count = part1.Count + part2.Count;
-            }
-
-            public int Count { get; }
+            public int Count { get; } = part1.Count + part2.Count;
 
             public SyntaxTrivia this[int index]
             {

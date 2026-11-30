@@ -79,12 +79,12 @@ namespace StyleCop.Analyzers.Helpers
                 return summaryContent;
             }
 
-            if (!(summaryContent[0] is XmlTextSyntax firstSyntax))
+            if (summaryContent[0] is not XmlTextSyntax firstSyntax)
             {
                 return summaryContent;
             }
 
-            if (!(summaryContent[summaryContent.Count - 1] is XmlTextSyntax lastSyntax))
+            if (summaryContent[summaryContent.Count - 1] is not XmlTextSyntax lastSyntax)
             {
                 return summaryContent;
             }
@@ -227,7 +227,7 @@ namespace StyleCop.Analyzers.Helpers
                 where !next.IsMissingOrDefault()
                 select new KeyValuePair<SyntaxToken, SyntaxToken>(token, next);
 
-            Dictionary<SyntaxToken, SyntaxToken> replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             foreach (var pair in tokensForAdjustment)
             {
                 replacements[pair.Key] = pair.Key.WithTrailingTrivia();

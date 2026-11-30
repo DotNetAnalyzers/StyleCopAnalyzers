@@ -18,18 +18,13 @@ namespace StyleCop.Analyzers
     /// </list>
     /// <para>The <see cref="Reason"/> should be provided.</para>
     /// </remarks>
+    /// <remarks>
+    /// <para>Initializes a new instance of the <see cref="NoCodeFixAttribute"/> class.</para>
+    /// </remarks>
+    /// <param name="reason">The reason why the <see cref="DiagnosticAnalyzer"/> does not have a code fix.</param>
     [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    internal sealed class NoCodeFixAttribute : System.Attribute
+    internal sealed class NoCodeFixAttribute(string reason) : System.Attribute
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NoCodeFixAttribute"/> class.
-        /// </summary>
-        /// <param name="reason">The reason why the <see cref="DiagnosticAnalyzer"/> does not have a code fix.</param>
-        public NoCodeFixAttribute(string reason)
-        {
-            this.Reason = reason;
-        }
-
         /// <summary>
         /// Gets the reason why the <see cref="DiagnosticAnalyzer"/> does not have a code fix.
         /// </summary>
@@ -39,6 +34,6 @@ namespace StyleCop.Analyzers
         public string Reason
         {
             get;
-        }
+        } = reason;
     }
 }

@@ -127,7 +127,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             }
             else
             {
-                if (!(documentationStructure.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag) is XmlElementSyntax summaryElement))
+                if (documentationStructure.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag) is not XmlElementSyntax summaryElement)
                 {
                     return MatchResult.Unknown;
                 }
@@ -211,7 +211,7 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             SemanticModel semanticModel = context.SemanticModel;
             CrefSyntax crefSyntax = crefAttribute.Cref;
-            if (!(semanticModel.GetSymbolInfo(crefSyntax, context.CancellationToken).Symbol is INamedTypeSymbol actualSymbol))
+            if (semanticModel.GetSymbolInfo(crefSyntax, context.CancellationToken).Symbol is not INamedTypeSymbol actualSymbol)
             {
                 return false;
             }
@@ -245,7 +245,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                 return false;
             }
 
-            if (!(foundSymbols[0] is INamedTypeSymbol actualSymbol))
+            if (foundSymbols[0] is not INamedTypeSymbol actualSymbol)
             {
                 return false;
             }
@@ -303,7 +303,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                     && emptyElement.Name.ToString() == XmlCommentHelper.SeeXmlTag)
                 {
                     if (classReferencePart == null
-                        && XmlCommentHelper.GetFirstAttributeOrDefault<XmlCrefAttributeSyntax>(emptyElement) is XmlCrefAttributeSyntax)
+                        && XmlCommentHelper.GetFirstAttributeOrDefault<XmlCrefAttributeSyntax>(emptyElement) is not null)
                     {
                         classReferencePart = emptyElement;
                         currentTextPart = secondTextPart;

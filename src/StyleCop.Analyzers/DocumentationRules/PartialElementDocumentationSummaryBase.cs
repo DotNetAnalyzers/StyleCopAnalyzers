@@ -198,15 +198,13 @@ namespace StyleCop.Analyzers.DocumentationRules
                     {
                         string resolvedFilePath = resolver.ResolveReference(fileAttribute.Value, null);
 
-                        using (var xmlStream = resolver.OpenRead(resolvedFilePath))
-                        {
-                            var document = XDocument.Load(xmlStream);
-                            var expandedInclude = document.XPathSelectElements(pathAttribute.Value);
+                        using var xmlStream = resolver.OpenRead(resolvedFilePath);
+                        var document = XDocument.Load(xmlStream);
+                        var expandedInclude = document.XPathSelectElements(pathAttribute.Value);
 
-                            foreach (var x in expandedInclude!)
-                            {
-                                sb.Append(x.ToString()).Append('\n');
-                            }
+                        foreach (var x in expandedInclude!)
+                        {
+                            sb.Append(x.ToString()).Append('\n');
                         }
                     }
                 }
@@ -353,10 +351,12 @@ namespace StyleCop.Analyzers.DocumentationRules
                 return;
             }
 
-            Location[] locations = node.Declaration.Variables
+            Location[] locations =
+            [
+                .. node.Declaration.Variables
                 .Where(variable => !variable.Identifier.IsMissing)
-                .Select(variable => variable.Identifier.GetLocation())
-                .ToArray();
+                .Select(variable => variable.Identifier.GetLocation()),
+            ];
 
             Accessibility declaredAccessibility = node.GetDeclaredAccessibility(context.SemanticModel, context.CancellationToken);
             Accessibility effectiveAccessibility = node.GetEffectiveAccessibility(context.SemanticModel, context.CancellationToken);
@@ -375,10 +375,7 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             XElement? completeDocumentation = null;
             var relevantXmlElement = documentation.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag);
-            if (relevantXmlElement == null)
-            {
-                relevantXmlElement = documentation.Content.GetFirstXmlElement(XmlCommentHelper.ContentXmlTag);
-            }
+            relevantXmlElement ??= documentation.Content.GetFirstXmlElement(XmlCommentHelper.ContentXmlTag);
 
             var inheritdocElement = documentation.Content.GetFirstXmlElement(XmlCommentHelper.InheritdocXmlTag);
             if (inheritdocElement != null

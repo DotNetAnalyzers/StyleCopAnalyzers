@@ -131,7 +131,7 @@ namespace StyleCop.Analyzers.Helpers
                 return considerEmptyElements;
             }
 
-            return !(xmlSyntax is XmlProcessingInstructionSyntax);
+            return xmlSyntax is not XmlProcessingInstructionSyntax;
         }
 
         /// <summary>
@@ -160,7 +160,7 @@ namespace StyleCop.Analyzers.Helpers
                 return true;
             }
 
-            return !(node is XProcessingInstruction);
+            return node is not XProcessingInstruction;
         }
 
         /// <summary>
@@ -527,7 +527,7 @@ namespace StyleCop.Analyzers.Helpers
             {
                 foreach (SyntaxReference reference in typeSymbol.DeclaringSyntaxReferences)
                 {
-                    if (reference.GetSyntax() is BaseTypeDeclarationSyntax { BaseList: { Types: { Count: > 0 } } })
+                    if (reference.GetSyntax() is BaseTypeDeclarationSyntax { BaseList.Types.Count: > 0 })
                     {
                         return true;
                     }
@@ -536,7 +536,7 @@ namespace StyleCop.Analyzers.Helpers
                 return false;
             }
 
-            return node is BaseTypeDeclarationSyntax { BaseList: { Types: { Count: > 0 } } };
+            return node is BaseTypeDeclarationSyntax { BaseList.Types.Count: > 0 };
         }
 
         private static bool HasCrefAttribute(XmlNodeSyntax element)
