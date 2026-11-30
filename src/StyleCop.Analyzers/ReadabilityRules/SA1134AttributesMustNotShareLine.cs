@@ -38,7 +38,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(ReadabilityResources.SA1134Description), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.ReadabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.ReadabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly Action<SyntaxNodeAnalysisContext> HandleAttributeListAction = HandleAttributeList;
 
@@ -73,8 +73,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
                 return;
             }
 
-            var accessorDeclaration = attributeList.Parent as AccessorDeclarationSyntax;
-            if (accessorDeclaration != null
+            if (attributeList.Parent is AccessorDeclarationSyntax accessorDeclaration
                 && accessorDeclaration.Body == null
                 && accessorDeclaration.ExpressionBody() == null
                 && accessorDeclaration.Parent?.Parent is PropertyDeclarationSyntax)

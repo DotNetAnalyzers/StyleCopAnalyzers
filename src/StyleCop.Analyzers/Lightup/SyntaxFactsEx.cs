@@ -16,7 +16,7 @@ namespace StyleCop.Analyzers.Lightup
 
         static SyntaxFactsEx()
         {
-            string? FallbackAccessor(SyntaxNode syntax)
+            static string? FallbackAccessor(SyntaxNode syntax)
             {
                 if (syntax == null)
                 {
@@ -29,7 +29,7 @@ namespace StyleCop.Analyzers.Lightup
             }
 
             var tryGetInferredMemberNameMethod = typeof(SyntaxFacts).GetTypeInfo().GetDeclaredMethod(nameof(TryGetInferredMemberName));
-            if (tryGetInferredMemberNameMethod is object)
+            if (tryGetInferredMemberNameMethod is not null)
             {
                 var syntaxParameter = Expression.Parameter(typeof(SyntaxNode), "syntax");
                 Expression<Func<SyntaxNode, string?>> expression =
@@ -44,7 +44,7 @@ namespace StyleCop.Analyzers.Lightup
             }
 
             var isReservedTupleElementNameMethod = typeof(SyntaxFacts).GetTypeInfo().GetDeclaredMethod(nameof(IsReservedTupleElementName));
-            if (isReservedTupleElementNameMethod is object)
+            if (isReservedTupleElementNameMethod is not null)
             {
                 var elementNameParameter = Expression.Parameter(typeof(string), "elementName");
                 Expression<Func<string, bool>> expression =

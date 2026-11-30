@@ -30,7 +30,7 @@ internal class SA1655DocumentationElementTagsMustBeConsistentlyPlaced : Diagnost
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(DocumentationResources.SA1655Description), DocumentationResources.ResourceManager, typeof(DocumentationResources));
 
     private static readonly DiagnosticDescriptor Descriptor =
-        new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.DocumentationRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+        new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.DocumentationRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Descriptor);

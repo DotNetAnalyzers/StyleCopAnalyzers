@@ -19,10 +19,10 @@ namespace StyleCop.Analyzers.Helpers
         {
             var xpathSelectElements = XPathExtensionsType
                 .GetTypeInfo()
-                .GetDeclaredMethod(nameof(XPathSelectElements), new[] { typeof(XNode), typeof(string) });
+                .GetDeclaredMethod(nameof(XPathSelectElements), [typeof(XNode), typeof(string)]);
 
             // The platform XPath extension always provides this overload.
-            return xpathSelectElements!.Invoke(null, new object[] { node, expression }) as IEnumerable<XElement>;
+            return xpathSelectElements!.Invoke(null, [node, expression]) as IEnumerable<XElement>;
         }
 
         private static Type? GetTypeFromEither(string contractName, string desktopName)

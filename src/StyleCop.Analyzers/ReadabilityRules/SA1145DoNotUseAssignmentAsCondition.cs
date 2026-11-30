@@ -25,7 +25,7 @@ internal class SA1145DoNotUseAssignmentAsCondition : DiagnosticAnalyzer
     private static readonly LocalizableString Title = new LocalizableResourceString(nameof(ReadabilityResources.SA1145Title), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString MessageFormat = new LocalizableResourceString(nameof(ReadabilityResources.SA1145MessageFormat), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(ReadabilityResources.SA1145Description), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
-    private static readonly DiagnosticDescriptor Descriptor = new DiagnosticDescriptor(
+    private static readonly DiagnosticDescriptor Descriptor = new(
         DiagnosticId,
         Title,
         MessageFormat,

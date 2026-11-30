@@ -122,10 +122,10 @@ namespace StyleCop.Analyzers.OrderingRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(OrderingResources.SA1201Description), OrderingResources.ResourceManager, typeof(OrderingResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly DiagnosticDescriptor InterruptedGroupDescriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, new LocalizableResourceString(nameof(OrderingResources.SA1201InterruptedGroupMessageFormat), OrderingResources.ResourceManager, typeof(OrderingResources)), AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, new LocalizableResourceString(nameof(OrderingResources.SA1201InterruptedGroupMessageFormat), OrderingResources.ResourceManager, typeof(OrderingResources)), AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly ImmutableDictionary<string, string> MemberNameOrderProperties =
             ImmutableDictionary<string, string>.Empty.Add(MemberNameOrderProperty, string.Empty);
@@ -140,7 +140,7 @@ namespace StyleCop.Analyzers.OrderingRules
             SyntaxKind.StructDeclaration,
             SyntaxKind.ClassDeclaration);
 
-        private static readonly Dictionary<SyntaxKind, string> MemberNames = new Dictionary<SyntaxKind, string>
+        private static readonly Dictionary<SyntaxKind, string> MemberNames = new()
         {
             [SyntaxKind.NamespaceDeclaration] = "a namespace",
             [SyntaxKindEx.FileScopedNamespaceDeclaration] = "a namespace",
@@ -343,7 +343,7 @@ namespace StyleCop.Analyzers.OrderingRules
                             InterruptedGroupDescriptor,
                             NamedTypeHelpers.GetNameOrIdentifierLocation(interruption),
                             additionalLocations: ImmutableArray.Create(NamedTypeHelpers.GetNameOrIdentifierLocation(member)),
-                            messageArgs: new object[] { MemberKindOrder.GetKindName(interruption.Kind()), MemberKindOrder.GetKindName(member.Kind()) }));
+                            messageArgs: [MemberKindOrder.GetKindName(interruption.Kind()), MemberKindOrder.GetKindName(member.Kind())]));
                     }
                 }
 

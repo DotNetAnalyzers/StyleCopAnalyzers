@@ -32,7 +32,7 @@ namespace StyleCop.Analyzers.DocumentationRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(DocumentationResources.SA1648Description), DocumentationResources.ResourceManager, typeof(DocumentationResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.DocumentationRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.DocumentationRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly ImmutableArray<SyntaxKind> HandledTypeLikeDeclarationKinds =
             ImmutableArray.Create(
@@ -118,10 +118,8 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static void HandleBaseTypeLikeDeclaration(SyntaxNodeAnalysisContext context)
         {
-            BaseTypeDeclarationSyntax? baseType = context.Node as BaseTypeDeclarationSyntax;
-
             // baseType can be null here if we are looking at a delegate declaration
-            if (baseType != null && baseType.BaseList != null && baseType.BaseList.Types.Any())
+            if (context.Node is BaseTypeDeclarationSyntax baseType && baseType.BaseList != null && baseType.BaseList.Types.Any())
             {
                 return;
             }

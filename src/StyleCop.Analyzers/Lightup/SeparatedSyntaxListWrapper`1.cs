@@ -166,18 +166,11 @@ namespace StyleCop.Analyzers.Lightup
 
         public override abstract string ToString();
 
-        public struct Enumerator : IEnumerator<TNode>
+        public struct Enumerator(SeparatedSyntaxListWrapper<TNode> wrapper) : IEnumerator<TNode>
         {
-            private readonly SeparatedSyntaxListWrapper<TNode> wrapper;
-            private int index;
-            private TNode? current;
-
-            public Enumerator(SeparatedSyntaxListWrapper<TNode> wrapper)
-            {
-                this.wrapper = wrapper;
-                this.index = -1;
-                this.current = default;
-            }
+            private readonly SeparatedSyntaxListWrapper<TNode> wrapper = wrapper;
+            private int index = -1;
+            private TNode? current = default;
 
             // Current is only defined after MoveNext succeeds, when the list supplies a non-null item.
             public readonly TNode Current => this.current!;
@@ -236,19 +229,14 @@ namespace StyleCop.Analyzers.Lightup
             }
         }
 
-        internal sealed class AutoWrapSeparatedSyntaxList<TSyntax> : SeparatedSyntaxListWrapper<TNode>
+        internal sealed class AutoWrapSeparatedSyntaxList<TSyntax>(SeparatedSyntaxList<TSyntax> syntaxList) : SeparatedSyntaxListWrapper<TNode>
             where TSyntax : SyntaxNode
         {
-            private readonly SeparatedSyntaxList<TSyntax> syntaxList;
+            private readonly SeparatedSyntaxList<TSyntax> syntaxList = syntaxList;
 
             public AutoWrapSeparatedSyntaxList()
                 : this(default)
             {
-            }
-
-            public AutoWrapSeparatedSyntaxList(SeparatedSyntaxList<TSyntax> syntaxList)
-            {
-                this.syntaxList = syntaxList;
             }
 
             public override int Count

@@ -296,8 +296,8 @@ namespace StyleCop.Analyzers.SpacingRules
              *
              * if the unary expression is inside parenthesis or an indexer, there should be no leading space
              */
-            var mustHaveLeadingWhitespace = !(unaryExpression.Parent is PrefixUnaryExpressionSyntax)
-                && !(unaryExpression.Parent is CastExpressionSyntax)
+            var mustHaveLeadingWhitespace = unaryExpression.Parent is not PrefixUnaryExpressionSyntax
+                && unaryExpression.Parent is not CastExpressionSyntax
                 && !precedingToken.IsKind(SyntaxKind.OpenParenToken)
                 && !precedingToken.IsKind(SyntaxKind.OpenBracketToken)
                 && !precedingToken.IsKind(SyntaxKindEx.DotDotToken)
@@ -381,15 +381,15 @@ namespace StyleCop.Analyzers.SpacingRules
                 break;
 
             case SyntaxKind.QuestionToken:
-                mustHaveTrailingWhitespace = !(followingToken.Parent is ConditionalAccessExpressionSyntax);
+                mustHaveTrailingWhitespace = followingToken.Parent is not ConditionalAccessExpressionSyntax;
                 break;
 
             case SyntaxKind.CloseBraceToken:
-                mustHaveTrailingWhitespace = !(followingToken.Parent is InterpolationSyntax);
+                mustHaveTrailingWhitespace = followingToken.Parent is not InterpolationSyntax;
                 break;
 
             case SyntaxKind.ColonToken:
-                mustHaveTrailingWhitespace = !(followingToken.Parent is InterpolationFormatClauseSyntax);
+                mustHaveTrailingWhitespace = followingToken.Parent is not InterpolationFormatClauseSyntax;
                 break;
 
             default:
@@ -452,8 +452,8 @@ namespace StyleCop.Analyzers.SpacingRules
             var castExpression = (CastExpressionSyntax)context.Node;
             var precedingToken = castExpression.OpenParenToken.GetPreviousToken();
 
-            var mustHaveLeadingWhitespace = !(castExpression.Parent is PrefixUnaryExpressionSyntax)
-                && !(castExpression.Parent is CastExpressionSyntax)
+            var mustHaveLeadingWhitespace = castExpression.Parent is not PrefixUnaryExpressionSyntax
+                && castExpression.Parent is not CastExpressionSyntax
                 && !precedingToken.IsKind(SyntaxKind.OpenParenToken)
                 && !precedingToken.IsKind(SyntaxKind.OpenBracketToken)
                 && !(precedingToken.IsKind(SyntaxKind.OpenBraceToken) && (precedingToken.Parent is InterpolationSyntax))
@@ -492,7 +492,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void CheckToken(SyntaxNodeAnalysisContext context, SyntaxToken token, bool withLeadingWhitespace, bool allowAtEndOfLine, bool withTrailingWhitespace, string? tokenText = null, bool allowTrailingComment = false)
         {
-            tokenText = tokenText ?? token.Text;
+            tokenText ??= token.Text;
 
             CheckTokenLeadingWhitespace(context, token, withLeadingWhitespace, tokenText);
             CheckTokenTrailingWhitespace(context, token, allowAtEndOfLine, withTrailingWhitespace, tokenText, allowTrailingComment);
@@ -500,7 +500,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void CheckTokenLeadingWhitespace(SyntaxNodeAnalysisContext context, SyntaxToken token, bool withLeadingWhitespace, string? tokenText = null)
         {
-            tokenText = tokenText ?? token.Text;
+            tokenText ??= token.Text;
 
             var precedingToken = token.GetPreviousToken();
             var precedingTriviaList = TriviaHelper.MergeTriviaLists(precedingToken.TrailingTrivia, token.LeadingTrivia);
@@ -531,7 +531,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void CheckTokenTrailingWhitespace(SyntaxNodeAnalysisContext context, SyntaxToken token, bool allowAtEndOfLine, bool withTrailingWhitespace, string? tokenText = null, bool allowTrailingComment = false)
         {
-            tokenText = tokenText ?? token.Text;
+            tokenText ??= token.Text;
 
             var followingToken = token.GetNextToken();
             var followingTriviaList = TriviaHelper.MergeTriviaLists(token.TrailingTrivia, followingToken.LeadingTrivia);

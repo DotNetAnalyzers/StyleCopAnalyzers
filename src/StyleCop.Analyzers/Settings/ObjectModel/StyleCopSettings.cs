@@ -128,16 +128,16 @@ namespace StyleCop.Analyzers.Settings.ObjectModel
                 }
             }
 
-            this.indentation ??= new IndentationSettings(new JsonObject(), analyzerConfigOptions);
+            this.indentation ??= new IndentationSettings([], analyzerConfigOptions);
 
-            this.spacingRules ??= new SpacingSettings(new JsonObject(), analyzerConfigOptions);
-            this.readabilityRules ??= new ReadabilitySettings(new JsonObject(), analyzerConfigOptions);
-            this.orderingRules ??= new OrderingSettings(new JsonObject(), analyzerConfigOptions);
-            this.namingRules ??= new NamingSettings(new JsonObject(), analyzerConfigOptions);
-            this.maintainabilityRules ??= new MaintainabilitySettings(new JsonObject(), analyzerConfigOptions);
-            this.layoutRules ??= new LayoutSettings(new JsonObject(), analyzerConfigOptions);
-            this.documentationRules ??= new DocumentationSettings(new JsonObject(), analyzerConfigOptions);
-            this.compatibility ??= new CompatibilitySettings(new JsonObject(), analyzerConfigOptions);
+            this.spacingRules ??= new SpacingSettings([], analyzerConfigOptions);
+            this.readabilityRules ??= new ReadabilitySettings([], analyzerConfigOptions);
+            this.orderingRules ??= new OrderingSettings([], analyzerConfigOptions);
+            this.namingRules ??= new NamingSettings([], analyzerConfigOptions);
+            this.maintainabilityRules ??= new MaintainabilitySettings([], analyzerConfigOptions);
+            this.layoutRules ??= new LayoutSettings([], analyzerConfigOptions);
+            this.documentationRules ??= new DocumentationSettings([], analyzerConfigOptions);
+            this.compatibility ??= new CompatibilitySettings([], analyzerConfigOptions);
         }
 
         public IndentationSettings Indentation =>

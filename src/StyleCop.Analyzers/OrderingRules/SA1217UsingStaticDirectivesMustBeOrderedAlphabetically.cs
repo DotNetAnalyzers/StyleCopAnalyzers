@@ -36,7 +36,7 @@ namespace StyleCop.Analyzers.OrderingRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(OrderingResources.SA1217Description), OrderingResources.ResourceManager, typeof(OrderingResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly Action<SyntaxNodeAnalysisContext, StyleCopSettings> CompilationUnitAction = HandleCompilationUnit;
         private static readonly Action<SyntaxNodeAnalysisContext, StyleCopSettings> BaseNamespaceDeclarationAction = HandleBaseNamespaceDeclaration;
@@ -123,7 +123,7 @@ namespace StyleCop.Analyzers.OrderingRules
                             context.ReportDiagnostic(Diagnostic.Create(
                                 Descriptor,
                                 firstNonSystemUsing.GetLocation(),
-                                new[] { firstNonSystemUsing.Name.ToNormalizedString(), usingDirective.Name.ToNormalizedString() }));
+                                [firstNonSystemUsing.Name.ToNormalizedString(), usingDirective.Name.ToNormalizedString()]));
                             reportedForGlobal = isGlobal;
                             continue;
                         }
@@ -138,7 +138,7 @@ namespace StyleCop.Analyzers.OrderingRules
                                 context.ReportDiagnostic(Diagnostic.Create(
                                     Descriptor,
                                     lastSystemStaticUsingDirective.GetLocation(),
-                                    new[] { firstName.ToNormalizedString(), secondName.ToNormalizedString() }));
+                                    [firstName.ToNormalizedString(), secondName.ToNormalizedString()]));
                                 reportedForGlobal = isGlobal;
                                 continue;
                             }
@@ -158,14 +158,14 @@ namespace StyleCop.Analyzers.OrderingRules
                                 context.ReportDiagnostic(Diagnostic.Create(
                                     Descriptor,
                                     lastStaticUsingDirective.GetLocation(),
-                                    new[] { firstName.ToNormalizedString(), secondName.ToNormalizedString() }));
+                                    [firstName.ToNormalizedString(), secondName.ToNormalizedString()]));
                                 reportedForGlobal = isGlobal;
                                 continue;
                             }
                         }
 
                         lastStaticUsingDirective = usingDirective;
-                        firstNonSystemUsing = firstNonSystemUsing ?? usingDirective;
+                        firstNonSystemUsing ??= usingDirective;
                     }
                 }
             }

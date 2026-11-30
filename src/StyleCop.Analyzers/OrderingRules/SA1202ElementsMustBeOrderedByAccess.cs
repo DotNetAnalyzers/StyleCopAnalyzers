@@ -50,7 +50,7 @@ namespace StyleCop.Analyzers.OrderingRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(OrderingResources.SA1202Description), OrderingResources.ResourceManager, typeof(OrderingResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.OrderingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly Action<SyntaxNodeAnalysisContext, StyleCopSettings> CompilationUnitAction = HandleCompilationUnit;
         private static readonly Action<SyntaxNodeAnalysisContext, StyleCopSettings> BaseNamespaceDeclarationAction = HandleBaseNamespaceDeclaration;
@@ -154,7 +154,7 @@ namespace StyleCop.Analyzers.OrderingRules
                             {
                                 if (fieldDependencies == null)
                                 {
-                                    fieldVariableInfos = new Dictionary<string, FieldDependencyHelper.FieldOrderingInfo>();
+                                    fieldVariableInfos = [];
                                     foreach (var m in members)
                                     {
                                         if (m is FieldDeclarationSyntax f)
@@ -200,20 +200,13 @@ namespace StyleCop.Analyzers.OrderingRules
             }
         }
 
-        private readonly struct MemberInfo
+        private readonly struct MemberInfo(MemberDeclarationSyntax member, MemberOrderTraits traits, int accessibilityPriority)
         {
-            public MemberInfo(MemberDeclarationSyntax member, MemberOrderTraits traits, int accessibilityPriority)
-            {
-                this.Member = member;
-                this.Traits = traits;
-                this.AccessibilityPriority = accessibilityPriority;
-            }
+            public MemberDeclarationSyntax Member { get; } = member;
 
-            public MemberDeclarationSyntax Member { get; }
+            public MemberOrderTraits Traits { get; } = traits;
 
-            public MemberOrderTraits Traits { get; }
-
-            public int AccessibilityPriority { get; }
+            public int AccessibilityPriority { get; } = accessibilityPriority;
         }
     }
 }

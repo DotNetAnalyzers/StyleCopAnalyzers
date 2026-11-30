@@ -59,7 +59,7 @@ namespace StyleCop.Analyzers.LayoutRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(LayoutResources.SA1501Description), LayoutResources.ResourceManager, typeof(LayoutResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.LayoutRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.LayoutRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly ImmutableDictionary<string, string> SuppressCodeFixProperties =
             ImmutableDictionary<string, string>.Empty.Add(SuppressCodeFixKey, SuppressCodeFixValue);
@@ -152,11 +152,11 @@ namespace StyleCop.Analyzers.LayoutRules
                 return;
             }
 
-            List<StatementSyntax> clauses = new List<StatementSyntax>();
+            List<StatementSyntax> clauses = [];
             for (IfStatementSyntax? current = ifStatement; current != null; current = current.Else?.Statement as IfStatementSyntax)
             {
                 clauses.Add(current.Statement);
-                if (current.Else != null && !(current.Else.Statement is IfStatementSyntax))
+                if (current.Else != null && current.Else.Statement is not IfStatementSyntax)
                 {
                     clauses.Add(current.Else.Statement);
                 }

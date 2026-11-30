@@ -61,12 +61,12 @@ namespace StyleCop.Analyzers.MaintainabilityRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(MaintainabilityResources.SA1119Description), MaintainabilityResources.ResourceManager, typeof(MaintainabilityResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly DiagnosticDescriptor ParenthesisDescriptor =
 #pragma warning disable IDE0079 // Remove unnecessary suppression
 #pragma warning disable RS2000 // Add analyzer diagnostic IDs to analyzer release.
-            new DiagnosticDescriptor(ParenthesesDiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Hidden, AnalyzerConstants.EnabledByDefault, Description, HelpLink, customTags: new[] { WellKnownDiagnosticTags.Unnecessary, WellKnownDiagnosticTags.NotConfigurable });
+            new(ParenthesesDiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Hidden, AnalyzerConstants.EnabledByDefault, Description, HelpLink, customTags: [WellKnownDiagnosticTags.Unnecessary, WellKnownDiagnosticTags.NotConfigurable]);
 #pragma warning restore RS2000 // Add analyzer diagnostic IDs to analyzer release.
 #pragma warning restore IDE0079 // Remove unnecessary suppression
 
@@ -105,10 +105,10 @@ namespace StyleCop.Analyzers.MaintainabilityRules
 
             if (node.Expression != null)
             {
-                if (!(node.Expression is BinaryExpressionSyntax)
-                    && !(node.Expression is AssignmentExpressionSyntax)
-                    && !(node.Expression is PrefixUnaryExpressionSyntax)
-                    && !(node.Expression is PostfixUnaryExpressionSyntax)
+                if (node.Expression is not BinaryExpressionSyntax
+                    && node.Expression is not AssignmentExpressionSyntax
+                    && node.Expression is not PrefixUnaryExpressionSyntax
+                    && node.Expression is not PostfixUnaryExpressionSyntax
                     && !node.Expression.IsKind(SyntaxKind.CastExpression)
                     && !node.Expression.IsKind(SyntaxKind.ConditionalExpression)
                     && !node.Expression.IsKind(SyntaxKind.IsExpression)
@@ -162,7 +162,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                         return;
                     }
 
-                    if (!(node.Parent is ExpressionSyntax)
+                    if (node.Parent is not ExpressionSyntax
                         || node.Parent is CheckedExpressionSyntax
                         || node.Parent is MemberAccessExpressionSyntax)
                     {

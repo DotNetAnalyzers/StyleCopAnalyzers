@@ -27,7 +27,7 @@ internal class SA1143ConditionalExpressionsMustBeFormattedConsistently : Diagnos
     private static readonly LocalizableString Title = new LocalizableResourceString(nameof(ReadabilityResources.SA1143Title), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString MessageFormat = new LocalizableResourceString(nameof(ReadabilityResources.SA1143MessageFormat), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(ReadabilityResources.SA1143Description), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
-    private static readonly DiagnosticDescriptor Descriptor = new DiagnosticDescriptor(
+    private static readonly DiagnosticDescriptor Descriptor = new(
         DiagnosticId,
         Title,
         MessageFormat,
@@ -117,7 +117,7 @@ internal class SA1143ConditionalExpressionsMustBeFormattedConsistently : Diagnos
                 return true;
             }
 
-            if (!(expression.WhenFalse is ConditionalExpressionSyntax next))
+            if (expression.WhenFalse is not ConditionalExpressionSyntax next)
             {
                 return IsContinuationIndented(expression.WhenFalse, text, operatorColumn, tabSize);
             }
@@ -170,7 +170,7 @@ internal class SA1143ConditionalExpressionsMustBeFormattedConsistently : Diagnos
 
     private static bool IsChain(ConditionalExpressionSyntax expression, SourceText text, int tabSize)
     {
-        if (!(expression.WhenFalse is ConditionalExpressionSyntax))
+        if (expression.WhenFalse is not ConditionalExpressionSyntax)
         {
             return false;
         }
@@ -191,7 +191,7 @@ internal class SA1143ConditionalExpressionsMustBeFormattedConsistently : Diagnos
                 return false;
             }
 
-            if (!(expression.WhenFalse is ConditionalExpressionSyntax next))
+            if (expression.WhenFalse is not ConditionalExpressionSyntax next)
             {
                 return IsSingleLine(expression.WhenFalse);
             }

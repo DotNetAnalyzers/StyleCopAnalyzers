@@ -60,7 +60,7 @@ namespace StyleCop.Analyzers.DocumentationRules
         /// <inheritdoc/>
         protected override void HandleXmlElement(SyntaxNodeAnalysisContext context, StyleCopSettings settings, bool needsComment, XmlNodeSyntax? syntax, XElement? completeDocumentation, Location diagnosticLocation)
         {
-            if (!(syntax is XmlElementSyntax summaryElement))
+            if (syntax is not XmlElementSyntax summaryElement)
             {
                 // This is reported by SA1604 or SA1606.
                 return;

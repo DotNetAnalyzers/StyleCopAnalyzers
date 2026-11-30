@@ -103,10 +103,7 @@ namespace LightJson.Serialization
         /// </summary>
         public void Dispose()
         {
-            if (this.writer != null)
-            {
-                this.writer.Dispose();
-            }
+            this.writer?.Dispose();
         }
 
         private void Initialize()
@@ -114,7 +111,7 @@ namespace LightJson.Serialization
             this.indent = 0;
             this.isNewLine = true;
             this.writer = new StringWriter();
-            this.renderingCollections = new HashSet<IEnumerable<JsonValue>>();
+            this.renderingCollections = [];
         }
 
         private void Write(string? text)

@@ -39,7 +39,7 @@ namespace StyleCop.Analyzers.DocumentationRules
         private static readonly LocalizableString Description = new LocalizableResourceString(nameof(DocumentationResources.SA1649Description), DocumentationResources.ResourceManager, typeof(DocumentationResources));
 
         private static readonly DiagnosticDescriptor Descriptor =
-            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.DocumentationRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.DocumentationRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
         private static readonly Action<SyntaxTreeAnalysisContext, StyleCopSettings> SyntaxTreeAction = Analyzer.HandleSyntaxTree;
 
@@ -112,7 +112,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                     || node.IsKind(SyntaxKind.NamespaceDeclaration)
                     || node.IsKind(SyntaxKindEx.FileScopedNamespaceDeclaration)).OfType<MemberDeclarationSyntax>())
                 {
-                    if (!(typeDeclaration is BaseTypeDeclarationSyntax) && !typeDeclaration.IsKind(SyntaxKind.DelegateDeclaration))
+                    if (typeDeclaration is not BaseTypeDeclarationSyntax && !typeDeclaration.IsKind(SyntaxKind.DelegateDeclaration))
                     {
                         continue;
                     }
@@ -122,10 +122,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                         continue;
                     }
 
-                    if (firstTypeDeclaration == null)
-                    {
-                        firstTypeDeclaration = typeDeclaration;
-                    }
+                    firstTypeDeclaration ??= typeDeclaration;
 
                     if (IsTopLevelType(typeDeclaration)
                         && IsConfiguredTopLevelType(typeDeclaration, topLevelTypes))
@@ -170,7 +167,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             {
                 // A C# 14 extension block is a type declaration without an identifier, so there is no type name for
                 // the file name to match.
-                return !(node is BaseTypeDeclarationSyntax typeDeclaration)
+                return node is not BaseTypeDeclarationSyntax typeDeclaration
                     || !typeDeclaration.Identifier.IsKind(SyntaxKind.None);
             }
         }
