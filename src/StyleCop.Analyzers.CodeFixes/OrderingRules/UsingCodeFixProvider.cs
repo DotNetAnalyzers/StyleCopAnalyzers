@@ -646,10 +646,8 @@ namespace StyleCop.Analyzers.OrderingRules
 
             public override SyntaxToken VisitToken(SyntaxToken token)
             {
-                if (this.tokensToStrip.Contains(token))
+                if (this.tokensToStrip.Remove(token))
                 {
-                    this.tokensToStrip.Remove(token);
-
                     var index = TriviaHelper.IndexOfFirstNonBlankLineTrivia(token.LeadingTrivia);
                     var newLeadingTrivia = (index == -1) ? SyntaxFactory.TriviaList() : SyntaxFactory.TriviaList(token.LeadingTrivia.Skip(index));
                     return token.WithLeadingTrivia(newLeadingTrivia);
