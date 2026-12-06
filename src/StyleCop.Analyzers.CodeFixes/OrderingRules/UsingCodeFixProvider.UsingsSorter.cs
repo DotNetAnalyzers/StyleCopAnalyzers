@@ -762,16 +762,10 @@ namespace StyleCop.Analyzers.OrderingRules
                 return this.GenerateUsings(filteredUsingsList, indentation, endOfLine, triviaToMove, qualifyNames, isGlobal);
             }
 
-            private sealed class AliasReferenceExpander : CSharpSyntaxRewriter
+            private sealed class AliasReferenceExpander(SemanticModel semanticModel, string? enclosingNamespaceName) : CSharpSyntaxRewriter
             {
-                private readonly SemanticModel semanticModel;
-                private readonly string? enclosingNamespaceName;
-
-                public AliasReferenceExpander(SemanticModel semanticModel, string? enclosingNamespaceName)
-                {
-                    this.semanticModel = semanticModel;
-                    this.enclosingNamespaceName = enclosingNamespaceName;
-                }
+                private readonly SemanticModel semanticModel = semanticModel;
+                private readonly string? enclosingNamespaceName = enclosingNamespaceName;
 
                 public override SyntaxNode VisitIdentifierName(IdentifierNameSyntax node)
                 {

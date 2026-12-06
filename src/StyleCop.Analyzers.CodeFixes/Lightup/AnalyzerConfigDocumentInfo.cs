@@ -10,22 +10,18 @@ namespace StyleCop.Analyzers.Lightup
     /// Describes an analyzer config document (<strong>.editorconfig</strong> or <strong>.globalconfig</strong>) of a
     /// project.
     /// </summary>
-    internal readonly struct AnalyzerConfigDocumentInfo
+    /// <param name="id">The <see cref="DocumentId"/> of the analyzer config document.</param>
+    /// <param name="name">The name of the analyzer config document.</param>
+    /// <param name="filePath">The file path of the analyzer config document, or null if it does not have a file path.</param>
+    /// <param name="text">The <see cref="SourceText"/> of the analyzer config document.</param>
+    internal readonly struct AnalyzerConfigDocumentInfo(DocumentId id, string name, string? filePath, SourceText text)
     {
-        public AnalyzerConfigDocumentInfo(DocumentId id, string name, string? filePath, SourceText text)
-        {
-            this.Id = id;
-            this.Name = name;
-            this.FilePath = filePath;
-            this.Text = text;
-        }
+        public DocumentId Id { get; } = id;
 
-        public DocumentId Id { get; }
+        public string Name { get; } = name;
 
-        public string Name { get; }
+        public string? FilePath { get; } = filePath;
 
-        public string? FilePath { get; }
-
-        public SourceText Text { get; }
+        public SourceText Text { get; } = text;
     }
 }

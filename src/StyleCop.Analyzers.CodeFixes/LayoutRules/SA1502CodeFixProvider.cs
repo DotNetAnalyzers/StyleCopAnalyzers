@@ -215,14 +215,9 @@ namespace StyleCop.Analyzers.LayoutRules
             return newDocument;
         }
 
-        private class TokenRewriter : CSharpSyntaxRewriter
+        private class TokenRewriter(Dictionary<SyntaxToken, SyntaxToken> tokensToReplace) : CSharpSyntaxRewriter
         {
-            private readonly Dictionary<SyntaxToken, SyntaxToken> tokensToReplace;
-
-            public TokenRewriter(Dictionary<SyntaxToken, SyntaxToken> tokensToReplace)
-            {
-                this.tokensToReplace = tokensToReplace;
-            }
+            private readonly Dictionary<SyntaxToken, SyntaxToken> tokensToReplace = tokensToReplace;
 
             public override SyntaxToken VisitToken(SyntaxToken token)
             {
