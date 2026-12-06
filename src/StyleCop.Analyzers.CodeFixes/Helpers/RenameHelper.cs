@@ -176,14 +176,9 @@ namespace StyleCop.Analyzers.Helpers
             return null;
         }
 
-        private class LocalNameFinder : CSharpSyntaxWalker
+        private class LocalNameFinder(string name) : CSharpSyntaxWalker
         {
-            private readonly string name;
-
-            public LocalNameFinder(string name)
-            {
-                this.name = name;
-            }
+            private readonly string name = name;
 
             public bool Found
             {

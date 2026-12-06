@@ -601,19 +601,12 @@ namespace StyleCop.Analyzers.OrderingRules
             return syntaxRoot.ReplaceToken(firstToken, firstToken.WithLeadingTrivia(newLeadingTrivia));
         }
 
-        private class UsingSyntaxRewriter : CSharpSyntaxRewriter
+        private class UsingSyntaxRewriter(List<UsingDirectiveSyntax> stripList, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, ImmutableArray<SyntaxTrivia> fileHeader) : CSharpSyntaxRewriter
         {
-            private readonly List<UsingDirectiveSyntax> stripList;
-            private readonly Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap;
-            private readonly ImmutableArray<SyntaxTrivia> fileHeader;
+            private readonly List<UsingDirectiveSyntax> stripList = stripList;
+            private readonly Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap = replaceMap;
+            private readonly ImmutableArray<SyntaxTrivia> fileHeader = fileHeader;
             private readonly LinkedList<SyntaxToken> tokensToStrip = new();
-
-            public UsingSyntaxRewriter(List<UsingDirectiveSyntax> stripList, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, ImmutableArray<SyntaxTrivia> fileHeader)
-            {
-                this.stripList = stripList;
-                this.replaceMap = replaceMap;
-                this.fileHeader = fileHeader;
-            }
 
             public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node)
             {
