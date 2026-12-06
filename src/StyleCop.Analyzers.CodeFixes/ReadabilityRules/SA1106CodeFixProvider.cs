@@ -119,11 +119,11 @@ namespace StyleCop.Analyzers.ReadabilityRules
                             SyntaxKind.CloseBraceToken,
                             node.GetTrailingTrivia()));
                     newRoot = root.ReplaceSyntax(
-                        new[] { node },
+                        [node],
                         (originalNode, rewrittenNode) => block,
-                        new[] { previousToken },
+                        [previousToken],
                         (originalToken, rewrittenToken) => replacementPreviousToken,
-                        new SyntaxTrivia[0],
+                        [],
                         (originalToken, rewrittenToken) => rewrittenToken);
                     return document.WithSyntaxRoot(newRoot);
                 }

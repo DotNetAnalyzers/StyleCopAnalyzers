@@ -155,7 +155,7 @@ namespace StyleCop.Analyzers.NamingRules
                 var semanticModel = await declarationDocument.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
                 foreach (var trivia in declaration.DescendantTrivia(descendIntoTrivia: true))
                 {
-                    if (!(trivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment))
+                    if (trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
                     {
                         continue;
                     }
@@ -170,7 +170,7 @@ namespace StyleCop.Analyzers.NamingRules
                         .OfType<CrefSyntax>()
                         .SelectMany(cref => cref.DescendantNodes().OfType<GenericNameSyntax>()))
                     {
-                        if (!(semanticModel.GetSymbolInfo(genericName, cancellationToken).Symbol is INamedTypeSymbol referencedType)
+                        if (semanticModel.GetSymbolInfo(genericName, cancellationToken).Symbol is not INamedTypeSymbol referencedType
                             || !Equals(referencedType.OriginalDefinition, containingType.OriginalDefinition))
                         {
                             continue;
@@ -215,7 +215,7 @@ namespace StyleCop.Analyzers.NamingRules
 
                 foreach (var trivia in declaration.DescendantTrivia(descendIntoTrivia: true))
                 {
-                    if (!(trivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment))
+                    if (trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
                     {
                         continue;
                     }
@@ -231,11 +231,11 @@ namespace StyleCop.Analyzers.NamingRules
                         .SelectMany(cref => cref.DescendantNodes().OfType<IdentifierNameSyntax>()))
                     {
                         var genericName = identifierName.Ancestors().OfType<GenericNameSyntax>().FirstOrDefault();
-                        if (!(identifierName.Parent is TypeArgumentListSyntax typeArgumentList)
+                        if (identifierName.Parent is not TypeArgumentListSyntax typeArgumentList
                             || genericName == null
                             || typeArgumentList.Arguments.IndexOf(identifierName) != typeParameter.Ordinal
                             || identifierName.Identifier.ValueText != typeParameter.Name
-                            || !(semanticModel.GetSymbolInfo(genericName, cancellationToken).Symbol is INamedTypeSymbol referencedType)
+                            || semanticModel.GetSymbolInfo(genericName, cancellationToken).Symbol is not INamedTypeSymbol referencedType
                             || !Equals(referencedType.OriginalDefinition, containingType.OriginalDefinition))
                         {
                             continue;
@@ -243,7 +243,7 @@ namespace StyleCop.Analyzers.NamingRules
 
                         if (!referencesByDocument.TryGetValue(declarationDocument.Id, out var identifiers))
                         {
-                            identifiers = new List<TextSpan>();
+                            identifiers = [];
                             referencesByDocument.Add(declarationDocument.Id, identifiers);
                         }
 
@@ -254,7 +254,7 @@ namespace StyleCop.Analyzers.NamingRules
 
             if (!referencesByDocument.ContainsKey(declarationDocumentId))
             {
-                referencesByDocument.Add(declarationDocumentId, new List<TextSpan>());
+                referencesByDocument.Add(declarationDocumentId, []);
             }
 
             foreach (var reference in referencesByDocument)

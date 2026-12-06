@@ -26,7 +26,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
 
             var root = await document.GetSyntaxRootAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
 
-            List<SyntaxNode> nodes = new List<SyntaxNode>();
+            List<SyntaxNode> nodes = [];
             foreach (var diagnostic in diagnostics)
             {
                 SyntaxNode node = root.FindNode(diagnostic.Location.SourceSpan);

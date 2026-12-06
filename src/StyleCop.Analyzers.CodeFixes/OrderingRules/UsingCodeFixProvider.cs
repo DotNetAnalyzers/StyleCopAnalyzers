@@ -28,8 +28,8 @@ namespace StyleCop.Analyzers.OrderingRules
     {
         private const string SystemUsingDirectiveIdentifier = nameof(System);
 
-        private static readonly List<UsingDirectiveSyntax> EmptyUsingsList = new List<UsingDirectiveSyntax>();
-        private static readonly SyntaxAnnotation UsingCodeFixAnnotation = new SyntaxAnnotation(nameof(UsingCodeFixAnnotation));
+        private static readonly List<UsingDirectiveSyntax> EmptyUsingsList = [];
+        private static readonly SyntaxAnnotation UsingCodeFixAnnotation = new(nameof(UsingCodeFixAnnotation));
         private static readonly SymbolDisplayFormat FullNamespaceDisplayFormat = SymbolDisplayFormat.FullyQualifiedFormat
             .WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted)
             .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers);
@@ -124,7 +124,7 @@ namespace StyleCop.Analyzers.OrderingRules
             if (usingDirectivesPlacement == UsingDirectivesPlacement.Preserve)
             {
                 BuildReplaceMapForNamespaces(usingsHelper, replaceMap, settings.Indentation, endOfLine, false);
-                stripList = new List<UsingDirectiveSyntax>();
+                stripList = [];
             }
             else
             {
@@ -234,7 +234,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
         private static List<UsingDirectiveSyntax> BuildStripList(UsingsSorter usingsHelper)
         {
-            return usingsHelper.GetContainedUsings(TreeTextSpan.Empty).ToList();
+            return [.. usingsHelper.GetContainedUsings(TreeTextSpan.Empty)];
         }
 
         private static void BuildReplaceMapForNamespaces(UsingsSorter usingsHelper, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, IndentationSettings indentationSettings, SyntaxTrivia endOfLine, bool qualifyNames)
@@ -606,7 +606,7 @@ namespace StyleCop.Analyzers.OrderingRules
             private readonly List<UsingDirectiveSyntax> stripList;
             private readonly Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap;
             private readonly ImmutableArray<SyntaxTrivia> fileHeader;
-            private readonly LinkedList<SyntaxToken> tokensToStrip = new LinkedList<SyntaxToken>();
+            private readonly LinkedList<SyntaxToken> tokensToStrip = new();
 
             public UsingSyntaxRewriter(List<UsingDirectiveSyntax> stripList, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, ImmutableArray<SyntaxTrivia> fileHeader)
             {

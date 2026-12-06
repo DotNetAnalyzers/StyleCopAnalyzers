@@ -80,8 +80,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                 previous = item;
             }
 
-            List<SyntaxNode> nodesToFix = new List<SyntaxNode>();
-            nodesToFix.Add(returnsElement);
+            List<SyntaxNode> nodesToFix = [returnsElement];
 
             if (previous is XmlTextSyntax previousAsTextSyntax
                 && XmlCommentHelper.IsConsideredEmpty(previousAsTextSyntax))

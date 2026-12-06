@@ -83,12 +83,12 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
             // The first element moves one indentation step to the right, so every other line of it moves as well.
             SyntaxNode? element = GetListElement(originalToken);
-            IEnumerable<SyntaxToken> tokensToUpdate = element != null ? element.DescendantTokens() : new[] { originalToken };
+            IEnumerable<SyntaxToken> tokensToUpdate = element != null ? element.DescendantTokens() : [originalToken];
             SyntaxNode updatedRoot = root.ReplaceTokens(
                 tokensToUpdate,
                 (original, rewritten) => original == originalToken
                     ? rewritten.WithLeadingTrivia(IndentationHelper.IndentLeadingTrivia(original, rewritten.LeadingTrivia, indentationStep, newTrivia))
-                    : rewritten.WithLeadingTrivia(IndentationHelper.IndentLeadingTrivia(original, rewritten.LeadingTrivia, indentationStep, default(SyntaxTriviaList))));
+                    : rewritten.WithLeadingTrivia(IndentationHelper.IndentLeadingTrivia(original, rewritten.LeadingTrivia, indentationStep, default)));
             return document.WithSyntaxRoot(updatedRoot);
         }
 

@@ -64,78 +64,26 @@ namespace StyleCop.Analyzers.MaintainabilityRules
 
         private static Task<Document> GetTransformedDocumentAsync(Document document, SyntaxNode root, SyntaxNode declarationNode)
         {
-            SyntaxNode? updatedDeclarationNode;
-            switch (declarationNode.Kind())
+            SyntaxNode? updatedDeclarationNode = declarationNode.Kind() switch
             {
-            case SyntaxKind.ClassDeclaration:
-                updatedDeclarationNode = HandleClassDeclaration((ClassDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.InterfaceDeclaration:
-                updatedDeclarationNode = HandleInterfaceDeclaration((InterfaceDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.EnumDeclaration:
-                updatedDeclarationNode = HandleEnumDeclaration((EnumDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.StructDeclaration:
-                updatedDeclarationNode = HandleStructDeclaration((StructDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-                updatedDeclarationNode = HandleRecordDeclaration((RecordDeclarationSyntaxWrapper)declarationNode);
-                break;
-
-            case SyntaxKindEx.UnionDeclaration:
-                updatedDeclarationNode = HandleUnionDeclaration((UnionDeclarationSyntaxWrapper)declarationNode);
-                break;
-
-            case SyntaxKind.DelegateDeclaration:
-                updatedDeclarationNode = HandleDelegateDeclaration((DelegateDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.EventDeclaration:
-                updatedDeclarationNode = HandleEventDeclaration((EventDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.EventFieldDeclaration:
-                updatedDeclarationNode = HandleEventFieldDeclaration((EventFieldDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.MethodDeclaration:
-                updatedDeclarationNode = HandleMethodDeclaration((MethodDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.PropertyDeclaration:
-                updatedDeclarationNode = HandlePropertyDeclaration((PropertyDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.FieldDeclaration:
-                updatedDeclarationNode = HandleFieldDeclaration((FieldDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.OperatorDeclaration:
-                updatedDeclarationNode = HandleOperatorDeclaration((OperatorDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.ConversionOperatorDeclaration:
-                updatedDeclarationNode = HandleConversionOperatorDeclaration((ConversionOperatorDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.IndexerDeclaration:
-                updatedDeclarationNode = HandleIndexerDeclaration((IndexerDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.ConstructorDeclaration:
-                updatedDeclarationNode = HandleConstructorDeclaration((ConstructorDeclarationSyntax)declarationNode);
-                break;
-
-            default:
-                throw new InvalidOperationException("Unhandled declaration kind: " + declarationNode.Kind());
-            }
-
+                SyntaxKind.ClassDeclaration => HandleClassDeclaration((ClassDeclarationSyntax)declarationNode),
+                SyntaxKind.InterfaceDeclaration => HandleInterfaceDeclaration((InterfaceDeclarationSyntax)declarationNode),
+                SyntaxKind.EnumDeclaration => HandleEnumDeclaration((EnumDeclarationSyntax)declarationNode),
+                SyntaxKind.StructDeclaration => HandleStructDeclaration((StructDeclarationSyntax)declarationNode),
+                SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration => HandleRecordDeclaration((RecordDeclarationSyntaxWrapper)declarationNode),
+                SyntaxKindEx.UnionDeclaration => HandleUnionDeclaration((UnionDeclarationSyntaxWrapper)declarationNode),
+                SyntaxKind.DelegateDeclaration => HandleDelegateDeclaration((DelegateDeclarationSyntax)declarationNode),
+                SyntaxKind.EventDeclaration => HandleEventDeclaration((EventDeclarationSyntax)declarationNode),
+                SyntaxKind.EventFieldDeclaration => HandleEventFieldDeclaration((EventFieldDeclarationSyntax)declarationNode),
+                SyntaxKind.MethodDeclaration => HandleMethodDeclaration((MethodDeclarationSyntax)declarationNode),
+                SyntaxKind.PropertyDeclaration => HandlePropertyDeclaration((PropertyDeclarationSyntax)declarationNode),
+                SyntaxKind.FieldDeclaration => HandleFieldDeclaration((FieldDeclarationSyntax)declarationNode),
+                SyntaxKind.OperatorDeclaration => HandleOperatorDeclaration((OperatorDeclarationSyntax)declarationNode),
+                SyntaxKind.ConversionOperatorDeclaration => HandleConversionOperatorDeclaration((ConversionOperatorDeclarationSyntax)declarationNode),
+                SyntaxKind.IndexerDeclaration => HandleIndexerDeclaration((IndexerDeclarationSyntax)declarationNode),
+                SyntaxKind.ConstructorDeclaration => HandleConstructorDeclaration((ConstructorDeclarationSyntax)declarationNode),
+                _ => throw new InvalidOperationException("Unhandled declaration kind: " + declarationNode.Kind()),
+            };
             var newSyntaxRoot = root.ReplaceNode(declarationNode, updatedDeclarationNode);
             return Task.FromResult(document.WithSyntaxRoot(newSyntaxRoot));
         }

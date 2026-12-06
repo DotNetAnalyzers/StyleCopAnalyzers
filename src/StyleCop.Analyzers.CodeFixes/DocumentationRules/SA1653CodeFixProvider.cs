@@ -67,18 +67,9 @@ internal class SA1653CodeFixProvider : CodeFixProvider
 
     private static async Task<Solution> GetTransformedSolutionAsync(Document document, TypeDeclarationSyntax selectedDeclaration, CancellationToken cancellationToken)
     {
-        SemanticModel? semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
-        if (semanticModel == null)
-        {
-            throw new System.InvalidOperationException("The document does not have a semantic model.");
-        }
+        SemanticModel? semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false) ?? throw new System.InvalidOperationException("The document does not have a semantic model.");
 
-        INamedTypeSymbol? symbol = semanticModel.GetDeclaredSymbol(selectedDeclaration, cancellationToken);
-        if (symbol == null)
-        {
-            throw new System.InvalidOperationException("The partial declaration does not have a declared type symbol.");
-        }
-
+        INamedTypeSymbol? symbol = semanticModel.GetDeclaredSymbol(selectedDeclaration, cancellationToken) ?? throw new System.InvalidOperationException("The partial declaration does not have a declared type symbol.");
         List<SummaryInfo> summaries = await GetSummaryInfoAsync(document.Project.AnalyzerOptions, symbol, selectedDeclaration, cancellationToken).ConfigureAwait(false);
         return await ApplySummaryChangesAsync(document.Project.Solution, summaries, cancellationToken).ConfigureAwait(false);
     }
@@ -104,7 +95,7 @@ internal class SA1653CodeFixProvider : CodeFixProvider
                 continue;
             }
 
-            List<XmlNodeSyntax> declarationSummaries = documentation.Content.GetXmlElements(XmlCommentHelper.SummaryXmlTag).ToList();
+            List<XmlNodeSyntax> declarationSummaries = [.. documentation.Content.GetXmlElements(XmlCommentHelper.SummaryXmlTag)];
             if (declarationSummaries.Count == 0)
             {
                 continue;
@@ -120,14 +111,16 @@ internal class SA1653CodeFixProvider : CodeFixProvider
             .GroupBy(summary => GetSummaryText(summary.Summary), System.StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Count(), System.StringComparer.Ordinal);
 
-        return declarations
+        return
+        [
+            .. declarations
             .Select(summary => new SummaryInfo(
                 summary.Declaration,
                 summary.Summary,
                 GetSummaryText(summary.Summary),
                 summary.Declaration.SyntaxTree == selectedDeclaration.SyntaxTree && summary.Declaration.Span == selectedDeclaration.Span,
-                counts))
-            .ToList();
+                counts)),
+        ];
     }
 
     private static async Task<Solution> ApplySummaryChangesAsync(Solution solution, List<SummaryInfo> summaries, CancellationToken cancellationToken)
@@ -171,12 +164,7 @@ internal class SA1653CodeFixProvider : CodeFixProvider
 
     private static TypeDeclarationSyntax RewriteDeclaration(TypeDeclarationSyntax declaration, List<SummaryInfo> summaries)
     {
-        DocumentationCommentTriviaSyntax? documentation = declaration.GetDocumentationCommentTriviaSyntax();
-        if (documentation == null)
-        {
-            throw new System.InvalidOperationException("The partial declaration no longer has its documentation comment.");
-        }
-
+        DocumentationCommentTriviaSyntax? documentation = declaration.GetDocumentationCommentTriviaSyntax() ?? throw new System.InvalidOperationException("The partial declaration no longer has its documentation comment.");
         SyntaxList<XmlNodeSyntax> content = documentation.Content;
         foreach (SummaryInfo summary in summaries)
         {

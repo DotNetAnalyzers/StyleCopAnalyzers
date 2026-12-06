@@ -272,10 +272,12 @@ namespace StyleCop.Analyzers.OrderingRules
 
             private static List<string> GetErrorCodes(PragmaWarningDirectiveTriviaSyntax pragmaWarningDirectiveTrivia)
             {
-                return pragmaWarningDirectiveTrivia.ErrorCodes
+                return
+                [
+                    .. pragmaWarningDirectiveTrivia.ErrorCodes
                     .OfType<IdentifierNameSyntax>()
-                    .Select(x => x.Identifier.ValueText)
-                    .ToList();
+                    .Select(x => x.Identifier.ValueText),
+                ];
             }
         }
     }

@@ -80,7 +80,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
                 var text = await document.GetTextAsync().ConfigureAwait(false);
 
-                List<TextChange> changes = new List<TextChange>();
+                List<TextChange> changes = [];
 
                 foreach (var diagnostic in diagnostics)
                 {

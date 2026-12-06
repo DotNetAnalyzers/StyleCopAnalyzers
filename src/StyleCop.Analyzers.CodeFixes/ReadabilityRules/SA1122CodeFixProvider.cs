@@ -86,7 +86,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
                 var syntaxRoot = await document.GetSyntaxRootAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
 
-                List<SyntaxNode> expressions = new List<SyntaxNode>();
+                List<SyntaxNode> expressions = [];
                 foreach (var diagnostic in diagnostics)
                 {
                     var node = syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);

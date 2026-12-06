@@ -145,13 +145,13 @@ namespace StyleCop.Analyzers.OrderingRules
             {
                 beforeIncluding = accessModifiers
                     .Concat(staticModifiers.TakeWhile(modifier => modifier != modifierToFix))
-                    .Concat(new[] { modifierToFix });
+                    .Concat([modifierToFix]);
             }
             else
             {
                 beforeIncluding = accessModifiers
                     .TakeWhile(modifier => modifier != modifierToFix)
-                    .Concat(new[] { modifierToFix });
+                    .Concat([modifierToFix]);
             }
 
             var after = modifiers.Where(modifier => !beforeIncluding.Contains(modifier));

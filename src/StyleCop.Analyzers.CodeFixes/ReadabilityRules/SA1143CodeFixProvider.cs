@@ -100,7 +100,7 @@ internal class SA1143CodeFixProvider : CodeFixProvider
         }
 
         var changes = new List<TextChange>();
-        foreach (var conditional in expression.DescendantNodesAndSelf(descendIntoChildren: node => !(node is InterpolatedStringExpressionSyntax)).OfType<ConditionalExpressionSyntax>())
+        foreach (var conditional in expression.DescendantNodesAndSelf(descendIntoChildren: node => node is not InterpolatedStringExpressionSyntax).OfType<ConditionalExpressionSyntax>())
         {
             cancellationToken.ThrowIfCancellationRequested();
             AddDelimiterAlignmentChanges(conditional.WhenTrue, conditional.QuestionToken, text, settings, changes);
@@ -139,7 +139,7 @@ internal class SA1143CodeFixProvider : CodeFixProvider
     private static void AddDelimiterAlignmentChanges(ExpressionSyntax branch, SyntaxToken operatorToken, SourceText text, IndentationSettings settings, List<TextChange> changes)
     {
         var operatorColumn = SA1143ConditionalExpressionsMustBeFormattedConsistently.GetColumn(text, operatorToken.SpanStart, settings.TabSize);
-        foreach (var node in branch.DescendantNodesAndSelf(descendIntoChildren: node => !(node is InterpolatedStringExpressionSyntax) && !(node is ConditionalExpressionSyntax)))
+        foreach (var node in branch.DescendantNodesAndSelf(descendIntoChildren: node => node is not InterpolatedStringExpressionSyntax && node is not ConditionalExpressionSyntax))
         {
             SyntaxToken open;
             SyntaxToken close;
@@ -287,7 +287,7 @@ internal class SA1143CodeFixProvider : CodeFixProvider
             SetGap(changes, text, TextSpan.FromBounds(expression.QuestionToken.Span.End, expression.WhenTrue.SpanStart), " ");
             SetGap(changes, text, TextSpan.FromBounds(expression.WhenTrue.Span.End, expression.ColonToken.SpanStart), layout == Layout.Chain ? " " : newLine + continuation);
             SetGap(changes, text, TextSpan.FromBounds(expression.ColonToken.Span.End, expression.WhenFalse.SpanStart), layout == Layout.Chain ? newLine + continuation : " ");
-            if (!(expression.WhenFalse is ConditionalExpressionSyntax next))
+            if (expression.WhenFalse is not ConditionalExpressionSyntax next)
             {
                 break;
             }

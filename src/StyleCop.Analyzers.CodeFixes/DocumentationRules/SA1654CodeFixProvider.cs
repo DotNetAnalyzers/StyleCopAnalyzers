@@ -59,12 +59,12 @@ internal class SA1654CodeFixProvider : CodeFixProvider
     {
         var span = diagnostic.Location.SourceSpan;
         var node = root.FindToken(span.Start, findInsideTrivia: true).Parent;
-        while (node != null && !(node is XmlCrefAttributeSyntax))
+        while (node != null && node is not XmlCrefAttributeSyntax)
         {
             node = node.Parent;
         }
 
-        if (!(node is XmlCrefAttributeSyntax attribute))
+        if (node is not XmlCrefAttributeSyntax attribute)
         {
             throw new System.InvalidOperationException("The diagnostic was not located in a cref attribute.");
         }

@@ -356,7 +356,7 @@ namespace StyleCop.Analyzers.NamingRules
 
                 if (!visited.TryGetValue(location.SourceTree, out var visitedStarts))
                 {
-                    visitedStarts = new HashSet<int>();
+                    visitedStarts = [];
                     visited.Add(location.SourceTree, visitedStarts);
                 }
 

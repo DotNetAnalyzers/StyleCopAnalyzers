@@ -78,7 +78,7 @@ namespace StyleCop.Analyzers.LayoutRules
                 var syntaxRoot = await syntaxTree.GetRootAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
                 var options = document.Project.Solution.Workspace.Options;
 
-                List<TextChange> changes = new List<TextChange>();
+                List<TextChange> changes = [];
 
                 foreach (var diagnostic in diagnostics)
                 {

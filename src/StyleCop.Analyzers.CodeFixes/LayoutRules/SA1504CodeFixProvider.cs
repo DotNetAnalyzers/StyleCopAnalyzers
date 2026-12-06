@@ -358,7 +358,7 @@ namespace StyleCop.Analyzers.LayoutRules
                 newAccessor = newAccessor
                     .WithKeyword(keyword)
                     .WithExpressionBody(null)
-                    .WithSemicolonToken(default(SyntaxToken))
+                    .WithSemicolonToken(default)
                     .WithBody(ReformatBodyAsMultipleLines(body, indentation, indentationStatements, endOfLineTrivia));
             }
 

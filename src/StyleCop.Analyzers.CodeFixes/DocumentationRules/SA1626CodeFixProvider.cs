@@ -195,8 +195,8 @@ namespace StyleCop.Analyzers.DocumentationRules
                 var text = await document.GetTextAsync().ConfigureAwait(false);
                 var root = await document.GetSyntaxRootAsync().ConfigureAwait(false);
 
-                List<TextChange> changes = new List<TextChange>();
-                HashSet<int> strayCommentPositions = new HashSet<int>();
+                List<TextChange> changes = [];
+                HashSet<int> strayCommentPositions = [];
                 foreach (var diagnostic in diagnostics)
                 {
                     var strayComments = GetStrayComments(root, diagnostic);
