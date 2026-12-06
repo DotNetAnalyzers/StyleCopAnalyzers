@@ -148,23 +148,14 @@ internal class SA1121MultiTargetsLegacyFrameworksCodeFixProvider : CodeFixProvid
     private static bool IsAncestorOrSame(string? configDirectory, string documentDirectory)
         => configDirectory != null && documentDirectory.StartsWith(configDirectory, StringComparison.OrdinalIgnoreCase);
 
-    private sealed class Target
+    private sealed class Target(string displayName, DocumentId documentId, SourceText oldText, string newText, bool isAnalyzerConfig)
     {
-        private readonly DocumentId documentId;
-        private readonly SourceText oldText;
-        private readonly string newText;
-        private readonly bool isAnalyzerConfig;
+        private readonly DocumentId documentId = documentId;
+        private readonly SourceText oldText = oldText;
+        private readonly string newText = newText;
+        private readonly bool isAnalyzerConfig = isAnalyzerConfig;
 
-        public Target(string displayName, DocumentId documentId, SourceText oldText, string newText, bool isAnalyzerConfig)
-        {
-            this.DisplayName = displayName;
-            this.documentId = documentId;
-            this.oldText = oldText;
-            this.newText = newText;
-            this.isAnalyzerConfig = isAnalyzerConfig;
-        }
-
-        public string DisplayName { get; }
+        public string DisplayName { get; } = displayName;
 
         public Solution Apply(Solution solution)
         {

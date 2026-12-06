@@ -214,44 +214,29 @@ internal class SA1653CodeFixProvider : CodeFixProvider
         return emptyElement.WithName(name);
     }
 
-    private sealed class SummaryCandidate
+    private sealed class SummaryCandidate(TypeDeclarationSyntax declaration, XmlNodeSyntax summary)
     {
-        public SummaryCandidate(TypeDeclarationSyntax declaration, XmlNodeSyntax summary)
-        {
-            this.Declaration = declaration;
-            this.Summary = summary;
-        }
+        public TypeDeclarationSyntax Declaration { get; } = declaration;
 
-        public TypeDeclarationSyntax Declaration { get; }
-
-        public XmlNodeSyntax Summary { get; }
+        public XmlNodeSyntax Summary { get; } = summary;
     }
 
-    private sealed class SummaryInfo
+    private sealed class SummaryInfo(
+        TypeDeclarationSyntax declaration,
+        XmlNodeSyntax node,
+        string text,
+        bool isSelectedDeclaration,
+        Dictionary<string, int> counts)
     {
-        public SummaryInfo(
-            TypeDeclarationSyntax declaration,
-            XmlNodeSyntax node,
-            string text,
-            bool isSelectedDeclaration,
-            Dictionary<string, int> counts)
-        {
-            this.Declaration = declaration;
-            this.Node = node;
-            this.Text = text;
-            this.IsSelectedDeclaration = isSelectedDeclaration;
-            this.Counts = counts;
-        }
+        public TypeDeclarationSyntax Declaration { get; } = declaration;
 
-        public TypeDeclarationSyntax Declaration { get; }
+        public XmlNodeSyntax Node { get; } = node;
 
-        public XmlNodeSyntax Node { get; }
+        public string Text { get; } = text;
 
-        public string Text { get; }
+        public bool IsSelectedDeclaration { get; } = isSelectedDeclaration;
 
-        public bool IsSelectedDeclaration { get; }
-
-        public Dictionary<string, int> Counts { get; }
+        public Dictionary<string, int> Counts { get; } = counts;
     }
 
     private sealed class FixAll : FixAllProvider

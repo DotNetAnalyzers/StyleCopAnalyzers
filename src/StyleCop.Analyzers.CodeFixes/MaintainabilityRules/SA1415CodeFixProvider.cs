@@ -1224,18 +1224,11 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         return SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(eol));
     }
 
-    private readonly struct NodeKey : IEquatable<NodeKey>
+    private readonly struct NodeKey(SyntaxNode node) : IEquatable<NodeKey>
     {
-        private readonly SyntaxTree tree;
-        private readonly int start;
-        private readonly int length;
-
-        public NodeKey(SyntaxNode node)
-        {
-            this.tree = node.SyntaxTree;
-            this.start = node.Span.Start;
-            this.length = node.Span.Length;
-        }
+        private readonly SyntaxTree tree = node.SyntaxTree;
+        private readonly int start = node.Span.Start;
+        private readonly int length = node.Span.Length;
 
         public bool Equals(NodeKey other)
         {
@@ -1259,14 +1252,9 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         }
     }
 
-    private sealed class FieldGroup
+    private sealed class FieldGroup(bool keep)
     {
-        public FieldGroup(bool keep)
-        {
-            this.Keep = keep;
-        }
-
-        public bool Keep { get; }
+        public bool Keep { get; } = keep;
 
         public List<VariableDeclaratorSyntax> Variables { get; } = [];
 
@@ -1280,16 +1268,10 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         public Dictionary<MemberDeclarationSyntax, List<string>> KeepPublic { get; } = [];
     }
 
-    private sealed class DeclarationRewriter : CSharpSyntaxRewriter
+    private sealed class DeclarationRewriter(HashSet<MemberDeclarationSyntax> rewrites, Dictionary<MemberDeclarationSyntax, List<string>> keepPublic) : CSharpSyntaxRewriter
     {
-        private readonly HashSet<MemberDeclarationSyntax> rewrites;
-        private readonly Dictionary<MemberDeclarationSyntax, List<string>> keepPublic;
-
-        public DeclarationRewriter(HashSet<MemberDeclarationSyntax> rewrites, Dictionary<MemberDeclarationSyntax, List<string>> keepPublic)
-        {
-            this.rewrites = rewrites;
-            this.keepPublic = keepPublic;
-        }
+        private readonly HashSet<MemberDeclarationSyntax> rewrites = rewrites;
+        private readonly Dictionary<MemberDeclarationSyntax, List<string>> keepPublic = keepPublic;
 
         public override SyntaxNode Visit(SyntaxNode node)
         {
