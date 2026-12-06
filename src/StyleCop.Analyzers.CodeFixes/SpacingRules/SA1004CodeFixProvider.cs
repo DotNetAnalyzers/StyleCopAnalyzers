@@ -90,7 +90,7 @@ namespace StyleCop.Analyzers.SpacingRules
                 var root = await document.GetSyntaxRootAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
                 var text = await document.GetTextAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
 
-                List<TextChange> changes = new List<TextChange>();
+                List<TextChange> changes = [];
                 foreach (var diagnostic in diagnostics)
                 {
                     changes.Add(GetTextChange(root, diagnostic));

@@ -65,12 +65,7 @@ internal class SA1117CodeFixProvider : CodeFixProvider
     {
         SyntaxNode root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         SyntaxToken diagnosticToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
-        SyntaxNode? list = GetContainingList(diagnosticToken);
-        if (list == null)
-        {
-            throw new InvalidOperationException("The diagnostic is not contained in a supported parameter or argument list.");
-        }
-
+        SyntaxNode? list = GetContainingList(diagnosticToken) ?? throw new InvalidOperationException("The diagnostic is not contained in a supported parameter or argument list.");
         var elements = new List<SyntaxNode>(list.ChildNodes());
         if (elements.Count < 2)
         {

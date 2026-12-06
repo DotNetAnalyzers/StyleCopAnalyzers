@@ -431,7 +431,7 @@ internal static class SettingsFileEditor
 
         public int CommaAfterLastMember { get; set; } = -1;
 
-        public List<JsonMemberInfo> Members { get; } = new List<JsonMemberInfo>();
+        public List<JsonMemberInfo> Members { get; } = [];
 
         public JsonMemberInfo? Find(string name)
         {

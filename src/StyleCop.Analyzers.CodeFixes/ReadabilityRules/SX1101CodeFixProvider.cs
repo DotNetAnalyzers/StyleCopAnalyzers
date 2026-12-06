@@ -48,7 +48,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         {
             var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-            if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is ThisExpressionSyntax node))
+            if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not ThisExpressionSyntax node)
             {
                 return document;
             }
@@ -85,7 +85,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
                 foreach (Diagnostic diagnostic in diagnostics)
                 {
-                    if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, false, true) is ThisExpressionSyntax node) || node.IsMissing)
+                    if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, false, true) is not ThisExpressionSyntax node || node.IsMissing)
                     {
                         continue;
                     }

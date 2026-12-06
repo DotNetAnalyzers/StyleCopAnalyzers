@@ -63,7 +63,7 @@ namespace StyleCop.Analyzers.OrderingRules
             var trackedFirstAccessor = trackedRoot.GetCurrentNode(firstAccesor);
             var newAccessor = GetNewAccessor(accessorList, firstAccesor, secondAccessor);
 
-            syntaxRoot = trackedRoot.InsertNodesBefore(trackedFirstAccessor, new[] { newAccessor });
+            syntaxRoot = trackedRoot.InsertNodesBefore(trackedFirstAccessor, [newAccessor]);
 
             if (HasLeadingBlankLines(secondAccessor))
             {

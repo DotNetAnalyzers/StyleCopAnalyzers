@@ -84,23 +84,14 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
         private static SyntaxNode? GetReplacementNode(SemanticModel semanticModel, SyntaxNode node)
         {
-            switch (node)
+            return node switch
             {
-            case QualifiedNameSyntax qualifiedNameSyntax:
-                return TransformGenericNameToTuple(semanticModel, (GenericNameSyntax)qualifiedNameSyntax.Right);
-
-            case GenericNameSyntax genericNameSyntax:
-                return TransformGenericNameToTuple(semanticModel, genericNameSyntax);
-
-            case ObjectCreationExpressionSyntax objectCreationExpression:
-                return TransformArgumentListToTuple(semanticModel, objectCreationExpression.ArgumentList.Arguments);
-
-            case InvocationExpressionSyntax invocationExpressionSyntax:
-                return TransformArgumentListToTuple(semanticModel, invocationExpressionSyntax.ArgumentList.Arguments);
-
-            default:
-                return node;
-            }
+                QualifiedNameSyntax qualifiedNameSyntax => TransformGenericNameToTuple(semanticModel, (GenericNameSyntax)qualifiedNameSyntax.Right),
+                GenericNameSyntax genericNameSyntax => TransformGenericNameToTuple(semanticModel, genericNameSyntax),
+                ObjectCreationExpressionSyntax objectCreationExpression => TransformArgumentListToTuple(semanticModel, objectCreationExpression.ArgumentList.Arguments),
+                InvocationExpressionSyntax invocationExpressionSyntax => TransformArgumentListToTuple(semanticModel, invocationExpressionSyntax.ArgumentList.Arguments),
+                _ => node,
+            };
         }
 
         private static SyntaxNode? TransformGenericNameToTuple(SemanticModel semanticModel, GenericNameSyntax genericName)

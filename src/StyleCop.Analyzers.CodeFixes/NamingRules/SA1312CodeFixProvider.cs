@@ -47,7 +47,7 @@ namespace StyleCop.Analyzers.NamingRules
         {
             var document = context.Document;
             var root = await document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-            if (!(root.SyntaxTree.Options is CSharpParseOptions parseOptions) || parseOptions.LanguageVersion < LanguageVersionEx.CSharp7)
+            if (root.SyntaxTree.Options is not CSharpParseOptions parseOptions || parseOptions.LanguageVersion < LanguageVersionEx.CSharp7)
             {
                 // Discards were introduced in C# 7.
                 return;
@@ -98,7 +98,7 @@ namespace StyleCop.Analyzers.NamingRules
                 return false;
             }
 
-            if (!(semanticModel.GetDeclaredSymbol(parent, cancellationToken) is ILocalSymbol local)
+            if (semanticModel.GetDeclaredSymbol(parent, cancellationToken) is not ILocalSymbol local
                 || IsReferenced(semanticModel, root, identifier, local, cancellationToken))
             {
                 return false;
@@ -124,8 +124,8 @@ namespace StyleCop.Analyzers.NamingRules
         private static bool TryGetLocalDeclarationChange(SemanticModel semanticModel, SyntaxNode root, SyntaxToken identifier, VariableDeclaratorSyntax declarator, CancellationToken cancellationToken, out TextChange change)
         {
             change = default;
-            if (!(declarator.Parent is VariableDeclarationSyntax declaration)
-                || !(declaration.Parent is LocalDeclarationStatementSyntax statement)
+            if (declarator.Parent is not VariableDeclarationSyntax declaration
+                || declaration.Parent is not LocalDeclarationStatementSyntax statement
                 || declaration.Variables.Count != 1
                 || declarator.ArgumentList != null
                 || declarator.Initializer?.Value == null
@@ -151,7 +151,7 @@ namespace StyleCop.Analyzers.NamingRules
                 return false;
             }
 
-            if (!(semanticModel.GetDeclaredSymbol(declarator, cancellationToken) is ILocalSymbol local)
+            if (semanticModel.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local
                 || IsReferenced(semanticModel, root, identifier, local, cancellationToken)
                 || HasConflictingDiscardName(semanticModel, statement.SpanStart, local))
             {

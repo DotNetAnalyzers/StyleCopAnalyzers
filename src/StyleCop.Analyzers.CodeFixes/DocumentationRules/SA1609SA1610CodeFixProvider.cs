@@ -59,17 +59,11 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static bool IsContentElement(XmlNodeSyntax syntax)
         {
-            switch (syntax.Kind())
+            return syntax.Kind() switch
             {
-            case SyntaxKind.XmlCDataSection:
-            case SyntaxKind.XmlElement:
-            case SyntaxKind.XmlEmptyElement:
-            case SyntaxKind.XmlText:
-                return true;
-
-            default:
-                return false;
-            }
+                SyntaxKind.XmlCDataSection or SyntaxKind.XmlElement or SyntaxKind.XmlEmptyElement or SyntaxKind.XmlText => true,
+                _ => false,
+            };
         }
 
         private static SyntaxTrivia GetLastDocumentationCommentExteriorTrivia(SyntaxNode node)
@@ -82,7 +76,7 @@ namespace StyleCop.Analyzers.DocumentationRules
         private static bool TryRemoveSummaryPrefix(ref SyntaxList<XmlNodeSyntax> summaryContent, string prefix)
         {
             XmlNodeSyntax firstContent = summaryContent.FirstOrDefault(IsContentElement);
-            if (!(firstContent is XmlTextSyntax firstText))
+            if (firstContent is not XmlTextSyntax firstText)
             {
                 return false;
             }
@@ -159,7 +153,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                 return document;
             }
 
-            if (!(documentationComment.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag) is XmlElementSyntax summaryElement))
+            if (documentationComment.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag) is not XmlElementSyntax summaryElement)
             {
                 return document;
             }

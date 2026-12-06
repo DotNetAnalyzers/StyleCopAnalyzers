@@ -204,7 +204,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             sb.Append(" */");
 
             // Get rid of any trailing spaces.
-            var lines = sb.ToString().Split(new string[] { newLineText }, StringSplitOptions.None);
+            var lines = sb.ToString().Split([newLineText], StringSplitOptions.None);
             sb.Clear();
             for (int i = 0; i < lines.Length; i++)
             {

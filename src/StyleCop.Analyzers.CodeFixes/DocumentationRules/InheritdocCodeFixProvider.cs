@@ -98,24 +98,14 @@ namespace StyleCop.Analyzers.DocumentationRules
         private static async Task<Document> GetTransformedDocumentAsync(Document document, SyntaxNode root, SyntaxToken identifierToken, CancellationToken cancellationToken)
         {
             SemanticModel semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
-            switch (identifierToken.Parent.Kind())
+            return identifierToken.Parent.Kind() switch
             {
-            case SyntaxKind.PropertyDeclaration:
-            case SyntaxKind.EventDeclaration:
-                return await GetTransformedDocumentForBasePropertyDeclarationAsync(document, root, semanticModel, (BasePropertyDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false);
-
-            case SyntaxKind.MethodDeclaration:
-                return await GetTransformedDocumentForMethodDeclarationAsync(document, root, semanticModel, (MethodDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false);
-
-            case SyntaxKind.VariableDeclarator:
-                return await GetTransformedDocumentForEventFieldDeclarationAsync(document, root, semanticModel, (EventFieldDeclarationSyntax)identifierToken.Parent.Parent.Parent, cancellationToken).ConfigureAwait(false);
-
-            case SyntaxKind.IndexerDeclaration:
-                return await GetTransformedDocumentForIndexerDeclarationAsync(document, root, semanticModel, (IndexerDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false);
-
-            default:
-                return document;
-            }
+                SyntaxKind.PropertyDeclaration or SyntaxKind.EventDeclaration => await GetTransformedDocumentForBasePropertyDeclarationAsync(document, root, semanticModel, (BasePropertyDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false),
+                SyntaxKind.MethodDeclaration => await GetTransformedDocumentForMethodDeclarationAsync(document, root, semanticModel, (MethodDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false),
+                SyntaxKind.VariableDeclarator => await GetTransformedDocumentForEventFieldDeclarationAsync(document, root, semanticModel, (EventFieldDeclarationSyntax)identifierToken.Parent.Parent.Parent, cancellationToken).ConfigureAwait(false),
+                SyntaxKind.IndexerDeclaration => await GetTransformedDocumentForIndexerDeclarationAsync(document, root, semanticModel, (IndexerDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false),
+                _ => document,
+            };
         }
 
         private static async Task<Document> GetTransformedDocumentForBasePropertyDeclarationAsync(Document document, SyntaxNode root, SemanticModel semanticModel, BasePropertyDeclarationSyntax basePropertyDeclaration, CancellationToken cancellationToken)

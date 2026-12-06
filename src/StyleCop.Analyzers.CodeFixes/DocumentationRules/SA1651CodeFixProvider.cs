@@ -27,7 +27,7 @@ namespace StyleCop.Analyzers.DocumentationRules
     [Shared]
     internal class SA1651CodeFixProvider : CodeFixProvider
     {
-        private static readonly SyntaxAnnotation NodeToReplaceAnnotation = new SyntaxAnnotation(nameof(NodeToReplaceAnnotation));
+        private static readonly SyntaxAnnotation NodeToReplaceAnnotation = new(nameof(NodeToReplaceAnnotation));
 
         /// <inheritdoc/>
         public override ImmutableArray<string> FixableDiagnosticIds { get; } =
@@ -57,7 +57,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                     continue;
                 }
 
-                if (!(syntax is XmlElementSyntax xmlElementSyntax))
+                if (syntax is not XmlElementSyntax xmlElementSyntax)
                 {
                     // We continue even for placeholders if they are empty elements (XmlEmptyElementSyntax)
                     continue;
