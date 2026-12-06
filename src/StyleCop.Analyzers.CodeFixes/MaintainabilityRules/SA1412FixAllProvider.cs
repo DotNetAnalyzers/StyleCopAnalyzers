@@ -17,37 +17,22 @@ namespace StyleCop.Analyzers.MaintainabilityRules
         public override Task<CodeAction?> GetFixAsync(FixAllContext fixAllContext)
         {
             string title = string.Format(MaintainabilityResources.SA1412CodeFix, fixAllContext.CodeActionEquivalenceKey.Substring(fixAllContext.CodeActionEquivalenceKey.IndexOf('.') + 1));
-
-            CodeAction? fixAction;
-            switch (fixAllContext.Scope)
+            CodeAction? fixAction = fixAllContext.Scope switch
             {
-            case FixAllScope.Document:
-                fixAction = CodeAction.Create(
-                    title,
-                    cancellationToken => GetDocumentFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
-                    nameof(SA1412FixAllProvider));
-                break;
-
-            case FixAllScope.Project:
-                fixAction = CodeAction.Create(
-                    title,
-                    cancellationToken => GetProjectFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
-                    nameof(SA1412FixAllProvider));
-                break;
-
-            case FixAllScope.Solution:
-                fixAction = CodeAction.Create(
-                    title,
-                    cancellationToken => GetSolutionFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
-                    nameof(SA1412FixAllProvider));
-                break;
-
-            case FixAllScope.Custom:
-            default:
-                fixAction = null;
-                break;
-            }
-
+                FixAllScope.Document => CodeAction.Create(
+                                    title,
+                                    cancellationToken => GetDocumentFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
+                                    nameof(SA1412FixAllProvider)),
+                FixAllScope.Project => CodeAction.Create(
+                                    title,
+                                    cancellationToken => GetProjectFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
+                                    nameof(SA1412FixAllProvider)),
+                FixAllScope.Solution => CodeAction.Create(
+                                    title,
+                                    cancellationToken => GetSolutionFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
+                                    nameof(SA1412FixAllProvider)),
+                _ => null,
+            };
             return Task.FromResult(fixAction);
         }
 

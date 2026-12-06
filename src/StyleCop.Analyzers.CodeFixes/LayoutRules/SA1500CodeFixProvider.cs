@@ -278,16 +278,11 @@ namespace StyleCop.Analyzers.LayoutRules
 
         private static bool IsValidFollowingToken(SyntaxToken nextToken)
         {
-            switch (nextToken.Kind())
+            return nextToken.Kind() switch
             {
-            case SyntaxKind.SemicolonToken:
-            case SyntaxKind.CloseParenToken:
-            case SyntaxKind.CommaToken:
-                return true;
-
-            default:
-                return false;
-            }
+                SyntaxKind.SemicolonToken or SyntaxKind.CloseParenToken or SyntaxKind.CommaToken => true,
+                _ => false,
+            };
         }
 
         private static int DetermineIndentationSteps(IndentationSettings indentationSettings, SyntaxToken token)

@@ -44,7 +44,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
             foreach (var diagnostic in context.Diagnostics)
             {
-                if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is NullableTypeSyntax nullableType))
+                if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not NullableTypeSyntax nullableType)
                 {
                     continue;
                 }
@@ -70,16 +70,11 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static bool UnsupportedTriviaKind(SyntaxTrivia trivia)
         {
-            switch (trivia.Kind())
+            return trivia.Kind() switch
             {
-            case SyntaxKind.WhitespaceTrivia:
-            case SyntaxKind.EndOfLineTrivia:
-            case SyntaxKind.MultiLineCommentTrivia:
-                return false;
-
-            default:
-                return true;
-            }
+                SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia or SyntaxKind.MultiLineCommentTrivia => false,
+                _ => true,
+            };
         }
 
         private static async Task<Document> GetTransformedDocumentAsync(Document document, Diagnostic diagnostic, CancellationToken cancellationToken)

@@ -104,7 +104,7 @@ internal class SA1612CodeFixProvider : CodeFixProvider
         }
 
         SyntaxList<XmlNodeSyntax> content = documentation.Content;
-        int[] parameterIndexes = parameterElements.Select(content.IndexOf).ToArray();
+        int[] parameterIndexes = [.. parameterElements.Select(content.IndexOf)];
         int existingElementCount = parameterIndexes.Length;
         int replacementCount = Math.Min(orderedElements.Count, existingElementCount);
         for (int i = existingElementCount - 1; i >= orderedElements.Count; i--)

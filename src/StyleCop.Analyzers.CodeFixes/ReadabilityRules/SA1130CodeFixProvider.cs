@@ -174,7 +174,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
                 var trailingTrivia = parameterSyntax.GetTrailingTrivia()
                     .Concat(parameterList.CloseParenToken.LeadingTrivia)
                     .Concat(parameterList.CloseParenToken.TrailingTrivia.WithoutTrailingWhitespace())
-                    .Concat(new[] { SyntaxFactory.ElasticSpace });
+                    .Concat([SyntaxFactory.ElasticSpace]);
                 var leadingTrivia = parameterList.OpenParenToken.LeadingTrivia
                     .Concat(parameterList.OpenParenToken.TrailingTrivia)
                     .Concat(parameterSyntax.GetLeadingTrivia());
@@ -251,8 +251,8 @@ namespace StyleCop.Analyzers.ReadabilityRules
         /// as an argument; otherwise, <see langword="false"/>.</returns>
         private static bool BindsToSameSymbolWithoutParameterTypes(SemanticModel semanticModel, AnonymousMethodExpressionSyntax anonymousMethod)
         {
-            if (!(anonymousMethod.Parent is ArgumentSyntax argumentSyntax)
-                || !(argumentSyntax.Parent is BaseArgumentListSyntax argumentListSyntax))
+            if (anonymousMethod.Parent is not ArgumentSyntax argumentSyntax
+                || argumentSyntax.Parent is not BaseArgumentListSyntax argumentListSyntax)
             {
                 return true;
             }
@@ -287,7 +287,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static bool IsParameterTypeInferred(SemanticModel semanticModel, ArgumentSyntax argumentSyntax, BaseArgumentListSyntax argumentListSyntax)
         {
             var symbolInfo = semanticModel.GetSymbolInfo(argumentListSyntax.Parent);
-            if (!(symbolInfo.Symbol is IMethodSymbol methodSymbol) || methodSymbol.TypeArguments.IsEmpty)
+            if (symbolInfo.Symbol is not IMethodSymbol methodSymbol || methodSymbol.TypeArguments.IsEmpty)
             {
                 return false;
             }
@@ -350,7 +350,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static ImmutableArray<string> GetMemberReturnTypeArgumentList(SemanticModel semanticModel, AnonymousMethodExpressionSyntax anonymousMethod)
         {
             var enclosingSymbol = semanticModel.GetEnclosingSymbol(anonymousMethod.Parent.SpanStart);
-            return !(((IMethodSymbol)enclosingSymbol).ReturnType is INamedTypeSymbol returnType) ? ImmutableArray<string>.Empty : returnType.DelegateInvokeMethod.Parameters.Select(ps => ps.Name).ToImmutableArray();
+            return ((IMethodSymbol)enclosingSymbol).ReturnType is not INamedTypeSymbol returnType ? ImmutableArray<string>.Empty : returnType.DelegateInvokeMethod.Parameters.Select(ps => ps.Name).ToImmutableArray();
         }
 
         private static ImmutableArray<string>? GetCastTypeArgumentList(SemanticModel semanticModel, AnonymousMethodExpressionSyntax anonymousMethod)

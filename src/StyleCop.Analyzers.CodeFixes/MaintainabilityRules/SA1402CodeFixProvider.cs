@@ -60,7 +60,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
         {
             var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
             SyntaxNode node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
-            if (!(node is MemberDeclarationSyntax memberDeclarationSyntax))
+            if (node is not MemberDeclarationSyntax memberDeclarationSyntax)
             {
                 return document.Project.Solution;
             }
@@ -75,17 +75,13 @@ namespace StyleCop.Analyzers.MaintainabilityRules
             root = root.ReplaceNode(node, node.WithAdditionalAnnotations(keptAnnotation));
             node = GetAnnotatedNode(root, keptAnnotation)!;
 
-            List<SyntaxNode> nodesToRemoveFromExtracted = new List<SyntaxNode>();
-            List<SyntaxNode> nodesToTrim = new List<SyntaxNode>();
-            List<int> blankLinesToKeep = new List<int>();
+            List<SyntaxNode> nodesToRemoveFromExtracted = [];
+            List<SyntaxNode> nodesToTrim = [];
+            List<int> blankLinesToKeep = [];
             SyntaxNode? previous = node;
             for (SyntaxNode current = node.Parent; current != null; previous = current, current = current.Parent)
             {
-                List<SyntaxNode> children = new List<SyntaxNode>();
-                foreach (SyntaxNode child in current.ChildNodes())
-                {
-                    children.Add(child);
-                }
+                List<SyntaxNode> children = [.. current.ChildNodes()];
 
                 int keptIndex = IndexOfNode(children, previous);
                 for (int i = 0; i < children.Count; i++)
@@ -121,16 +117,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
             SyntaxNode extractedRoot = root;
             if (nodesToTrim.Count > 0)
             {
-                List<SyntaxNode> nodesToAnnotate = new List<SyntaxNode>(nodesToRemoveFromExtracted.Count + nodesToTrim.Count);
-                foreach (var removedNode in nodesToRemoveFromExtracted)
-                {
-                    nodesToAnnotate.Add(removedNode);
-                }
-
-                foreach (var trimNode in nodesToTrim)
-                {
-                    nodesToAnnotate.Add(trimNode);
-                }
+                List<SyntaxNode> nodesToAnnotate = [.. nodesToRemoveFromExtracted, .. nodesToTrim];
 
                 var removeAnnotation = new SyntaxAnnotation("SA1402Remove");
                 extractedRoot = root.ReplaceNodes(
@@ -164,7 +151,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
             extractedDocumentNode = RemoveBlankLinesLeftByRemovedSiblings(extractedDocumentNode);
 
             Solution updatedSolution = document.Project.Solution.AddDocument(extractedDocumentId, extractedDocumentName, extractedDocumentNode, document.Folders);
-            List<DocumentId> extractedDocumentIds = new List<DocumentId> { extractedDocumentId };
+            List<DocumentId> extractedDocumentIds = [extractedDocumentId];
 
             // Make sure to also add the file to linked projects
             foreach (var linkedDocumentId in document.GetLinkedDocumentIds())
@@ -179,7 +166,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 Document extractedDocument = updatedSolution.GetDocument(linkedExtractedDocumentId);
                 SemanticModel semanticModel = await extractedDocument.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
                 SyntaxNode linkedExtractedRoot = await extractedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-                List<SyntaxNode> unnecessaryUsings = new List<SyntaxNode>();
+                List<SyntaxNode> unnecessaryUsings = [];
                 foreach (var diagnosticInTree in semanticModel.GetDiagnostics(cancellationToken: cancellationToken))
                 {
                     if (!string.Equals(diagnosticInTree.Id, "CS8019", StringComparison.Ordinal))
@@ -188,7 +175,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                     }
 
                     SyntaxNode unnecessaryUsing = linkedExtractedRoot.FindNode(diagnosticInTree.Location.SourceSpan, getInnermostNodeForTie: true);
-                    while (unnecessaryUsing != null && !(unnecessaryUsing is UsingDirectiveSyntax))
+                    while (unnecessaryUsing != null && unnecessaryUsing is not UsingDirectiveSyntax)
                     {
                         unnecessaryUsing = unnecessaryUsing.Parent;
                     }
@@ -201,10 +188,10 @@ namespace StyleCop.Analyzers.MaintainabilityRules
 
                 if (unnecessaryUsings.Count > 0)
                 {
-                    List<SyntaxNode> namespacesToNormalize = new List<SyntaxNode>();
+                    List<SyntaxNode> namespacesToNormalize = [];
                     foreach (var unnecessaryUsing in unnecessaryUsings)
                     {
-                        if (!(unnecessaryUsing.Parent is NamespaceDeclarationSyntax namespaceDeclaration))
+                        if (unnecessaryUsing.Parent is not NamespaceDeclarationSyntax namespaceDeclaration)
                         {
                             continue;
                         }
@@ -225,8 +212,8 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                         }
                     }
 
-                    List<SyntaxNode> usingNodesToTrim = new List<SyntaxNode>();
-                    List<int> usingBlankLinesToKeep = new List<int>();
+                    List<SyntaxNode> usingNodesToTrim = [];
+                    List<int> usingBlankLinesToKeep = [];
                     foreach (var unnecessaryUsing in unnecessaryUsings)
                     {
                         var siblings = new List<SyntaxNode>();
@@ -256,7 +243,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                                 }
                             }
 
-                            if (!hasRemainingSiblingBeforeTarget && !(unnecessaryUsing.Parent is CompilationUnitSyntax))
+                            if (!hasRemainingSiblingBeforeTarget && unnecessaryUsing.Parent is not CompilationUnitSyntax)
                             {
                                 blankLines = CountLeadingBlankLines(unnecessaryUsing.GetLeadingTrivia());
                             }
@@ -305,19 +292,11 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                             return rewritten;
                         });
 
-                    List<SyntaxNode> nodesToRemove = new List<SyntaxNode>();
-                    foreach (var annotated in linkedExtractedRoot.GetAnnotatedNodes(removeAnnotation))
-                    {
-                        nodesToRemove.Add(annotated);
-                    }
+                    List<SyntaxNode> nodesToRemove = [.. linkedExtractedRoot.GetAnnotatedNodes(removeAnnotation)];
 
                     linkedExtractedRoot = linkedExtractedRoot.RemoveNodes(nodesToRemove, SyntaxRemoveOptions.KeepExteriorTrivia);
                     linkedExtractedRoot = RemoveBlankLinesLeftByRemovedSiblings(linkedExtractedRoot);
-                    List<SyntaxNode> annotatedNamespaces = new List<SyntaxNode>();
-                    foreach (var annotatedNamespace in linkedExtractedRoot.GetAnnotatedNodes("SA1402NormalizeNamespace"))
-                    {
-                        annotatedNamespaces.Add(annotatedNamespace);
-                    }
+                    List<SyntaxNode> annotatedNamespaces = [.. linkedExtractedRoot.GetAnnotatedNodes("SA1402NormalizeNamespace")];
 
                     foreach (var annotatedNamespace in annotatedNamespaces)
                     {
@@ -413,7 +392,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
             }
 
             var leading = firstChild.GetLeadingTrivia();
-            List<int> commentIndices = new List<int>();
+            List<int> commentIndices = [];
             for (int i = 0; i < leading.Count; i++)
             {
                 if (leading[i].IsKind(SyntaxKind.SingleLineCommentTrivia)
@@ -489,7 +468,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 break;
             }
 
-            if (!(firstChild is UsingDirectiveSyntax usingDirective))
+            if (firstChild is not UsingDirectiveSyntax usingDirective)
             {
                 return 0;
             }
@@ -560,26 +539,12 @@ namespace StyleCop.Analyzers.MaintainabilityRules
 
         private static bool IsRemovedSibling(SyntaxNode child)
         {
-            switch (child.Kind())
+            return child.Kind() switch
             {
-            case SyntaxKind.NamespaceDeclaration:
-            case SyntaxKind.ClassDeclaration:
-            case SyntaxKind.StructDeclaration:
-            case SyntaxKind.InterfaceDeclaration:
-            case SyntaxKind.EnumDeclaration:
-            case SyntaxKind.DelegateDeclaration:
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-            case SyntaxKindEx.UnionDeclaration:
-                return true;
-
-            case SyntaxKindEx.FileScopedNamespaceDeclaration:
-                // Only one file-scoped namespace is allowed per syntax tree
-                throw new InvalidOperationException("This location is not reachable");
-
-            default:
-                return false;
-            }
+                SyntaxKind.NamespaceDeclaration or SyntaxKind.ClassDeclaration or SyntaxKind.StructDeclaration or SyntaxKind.InterfaceDeclaration or SyntaxKind.EnumDeclaration or SyntaxKind.DelegateDeclaration or SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration or SyntaxKindEx.UnionDeclaration => true,
+                SyntaxKindEx.FileScopedNamespaceDeclaration => throw new InvalidOperationException("This location is not reachable"), // Only one file-scoped namespace is allowed per syntax tree
+                _ => false,
+            };
         }
 
         private static int IndexOfNode(List<SyntaxNode> nodes, SyntaxNode node)

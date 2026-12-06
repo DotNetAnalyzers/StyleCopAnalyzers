@@ -184,7 +184,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
                 var text = await document.GetTextAsync().ConfigureAwait(false);
                 var settings = SettingsHelper.GetStyleCopSettingsInCodeFix(document.Project.AnalyzerOptions, syntaxRoot.SyntaxTree, fixAllContext.CancellationToken);
 
-                List<TextChange> changes = new List<TextChange>();
+                List<TextChange> changes = [];
 
                 foreach (var diagnostic in diagnostics)
                 {

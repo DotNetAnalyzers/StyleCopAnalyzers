@@ -24,7 +24,7 @@ namespace StyleCop.Analyzers.Helpers
         public static bool IsTaskType(SemanticModel semanticModel, TypeSyntax typeSyntax, CancellationToken cancellationToken)
         {
             SymbolInfo symbolInfo = semanticModel.GetSymbolInfo(typeSyntax, cancellationToken);
-            if (!(symbolInfo.Symbol is INamedTypeSymbol namedTypeSymbol))
+            if (symbolInfo.Symbol is not INamedTypeSymbol namedTypeSymbol)
             {
                 return false;
             }

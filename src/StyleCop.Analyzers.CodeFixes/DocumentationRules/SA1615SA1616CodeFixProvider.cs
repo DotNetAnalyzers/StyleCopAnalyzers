@@ -180,7 +180,7 @@ namespace StyleCop.Analyzers.DocumentationRules
 
                 foreach (AttributeSyntax attribute in attributeList.Attributes)
                 {
-                    if (!(semanticModel.GetSymbolInfo(attribute.Name, cancellationToken).Symbol is IMethodSymbol methodSymbol))
+                    if (semanticModel.GetSymbolInfo(attribute.Name, cancellationToken).Symbol is not IMethodSymbol methodSymbol)
                     {
                         continue;
                     }

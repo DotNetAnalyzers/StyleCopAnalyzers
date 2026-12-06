@@ -45,7 +45,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
             foreach (Diagnostic diagnostic in context.Diagnostics)
             {
-                if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, false, true) is StatementSyntax node) || node.IsMissing)
+                if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, false, true) is not StatementSyntax node || node.IsMissing)
                 {
                     continue;
                 }
@@ -69,7 +69,7 @@ namespace StyleCop.Analyzers.LayoutRules
         {
             var settings = SettingsHelper.GetStyleCopSettingsInCodeFix(document.Project.AnalyzerOptions, root.SyntaxTree, cancellationToken);
             var formattingAnnotation = new SyntaxAnnotation();
-            var newSyntaxRoot = AddBraces(root, new[] { node }, settings.Indentation, formattingAnnotation);
+            var newSyntaxRoot = AddBraces(root, [node], settings.Indentation, formattingAnnotation);
             newSyntaxRoot = Formatter.Format(newSyntaxRoot, formattingAnnotation, document.Project.Solution.Workspace, GetFormattingOptions(document, settings.Indentation), cancellationToken);
             return Task.FromResult(document.WithSyntaxRoot(newSyntaxRoot));
         }
@@ -127,7 +127,7 @@ namespace StyleCop.Analyzers.LayoutRules
                         step.Append(indentationStep);
                     }
 
-                    return rewrittenToken.WithLeadingTrivia(IndentationHelper.IndentLeadingTrivia(originalToken, rewrittenToken.LeadingTrivia, step.ToString(), default(SyntaxTriviaList)));
+                    return rewrittenToken.WithLeadingTrivia(IndentationHelper.IndentLeadingTrivia(originalToken, rewrittenToken.LeadingTrivia, step.ToString(), default));
                 });
 
             return indentedRoot.ReplaceNodes(
@@ -205,7 +205,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
                 foreach (Diagnostic diagnostic in diagnostics)
                 {
-                    if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, false, true) is StatementSyntax node) || node.IsMissing)
+                    if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, false, true) is not StatementSyntax node || node.IsMissing)
                     {
                         continue;
                     }

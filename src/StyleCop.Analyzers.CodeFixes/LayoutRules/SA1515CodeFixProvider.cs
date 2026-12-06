@@ -90,7 +90,7 @@ namespace StyleCop.Analyzers.LayoutRules
                         break;
 
                     default:
-                        triviaList = triviaList.ReplaceRange(triviaList[index], new[] { triviaList[index], endOfLineTrivia });
+                        triviaList = triviaList.ReplaceRange(triviaList[index], [triviaList[index], endOfLineTrivia]);
 
                         // We found the trivia so we don't have to loop any longer
                         index = -2;
@@ -100,7 +100,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
                 if (index == -1)
                 {
-                    triviaList = triviaList.ReplaceRange(triviaList[0], new[] { endOfLineTrivia, triviaList[0] });
+                    triviaList = triviaList.ReplaceRange(triviaList[0], [endOfLineTrivia, triviaList[0]]);
                 }
             }
 
@@ -126,7 +126,7 @@ namespace StyleCop.Analyzers.LayoutRules
                 var sourceText = await document.GetTextAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
                 var options = document.Project.Solution.Workspace.Options;
 
-                List<SyntaxTrivia> trivias = new List<SyntaxTrivia>();
+                List<SyntaxTrivia> trivias = [];
 
                 foreach (var diagnostic in diagnostics)
                 {
@@ -135,7 +135,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
                 var tokensWithTrivia = trivias.GroupBy(x => x.Token);
 
-                Dictionary<SyntaxToken, SyntaxToken> replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+                Dictionary<SyntaxToken, SyntaxToken> replacements = [];
 
                 foreach (var tokenWithTrivia in tokensWithTrivia)
                 {

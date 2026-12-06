@@ -27,8 +27,8 @@ namespace StyleCop.Analyzers.OrderingRules
     [Shared]
     internal class ElementOrderCodeFixProvider : CodeFixProvider
     {
-        private static readonly SyntaxAnnotation NameOrderBoundaryAnnotation = new SyntaxAnnotation();
-        private static readonly SyntaxAnnotation NameOrderSuppressedAnnotation = new SyntaxAnnotation();
+        private static readonly SyntaxAnnotation NameOrderBoundaryAnnotation = new();
+        private static readonly SyntaxAnnotation NameOrderSuppressedAnnotation = new();
 
         /// <inheritdoc/>
         public override ImmutableArray<string> FixableDiagnosticIds { get; } =
@@ -95,7 +95,7 @@ namespace StyleCop.Analyzers.OrderingRules
                 var fieldDependencies = memberDeclaration is FieldDeclarationSyntax && elementOrder.Contains(OrderingTrait.Accessibility)
                     ? FieldDependencyHelper.ComputeFieldDependencies(semanticModel, type.Members, cancellationToken)
                     : null;
-                var trackedRoot = TrackNameOrderMembers(syntaxRoot, new[] { memberDeclaration }, type.Members, semanticModel, cancellationToken);
+                var trackedRoot = TrackNameOrderMembers(syntaxRoot, [memberDeclaration], type.Members, semanticModel, cancellationToken);
                 var reordered = OrderMemberGroupByName(trackedRoot, trackedRoot.GetCurrentNode(memberDeclaration), settings.OrderingRules, settings.Indentation, endOfLineTrivia, preserveInstanceOrder, fieldDependencies, cancellationToken);
                 return reordered == trackedRoot ? document : document.WithSyntaxRoot(reordered);
             }
@@ -544,7 +544,7 @@ namespace StyleCop.Analyzers.OrderingRules
                 memberToMove = memberToMove.WithLeadingTrivia(GetLeadingTriviaWithoutLeadingBlankLines(memberToMove));
             }
 
-            syntaxRoot = syntaxRoot.InsertNodesBefore(targetMemberTracked, new[] { memberToMove });
+            syntaxRoot = syntaxRoot.InsertNodesBefore(targetMemberTracked, [memberToMove]);
             var fieldToMoveTracked = syntaxRoot.GetCurrentNodes(member).Last();
             syntaxRoot = syntaxRoot.RemoveNode(fieldToMoveTracked, SyntaxRemoveOptions.KeepNoTrivia);
             if (fileHeader.Any())

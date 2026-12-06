@@ -50,7 +50,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         {
             var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-            if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is CastExpressionSyntax node))
+            if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not CastExpressionSyntax node)
             {
                 return document;
             }
@@ -64,7 +64,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static ExpressionSyntax GenerateReplacementNode(CastExpressionSyntax node)
         {
             var literalExpressionSyntax =
-                !(node.Expression.WalkDownParentheses() is PrefixUnaryExpressionSyntax plusMinusSyntax)
+                node.Expression.WalkDownParentheses() is not PrefixUnaryExpressionSyntax plusMinusSyntax
                     ? (LiteralExpressionSyntax)node.Expression.WalkDownParentheses()
                     : (LiteralExpressionSyntax)plusMinusSyntax.Operand.WalkDownParentheses();
             var typeToken = node.Type.GetFirstToken();

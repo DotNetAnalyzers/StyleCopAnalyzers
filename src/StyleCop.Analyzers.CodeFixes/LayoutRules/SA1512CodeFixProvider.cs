@@ -135,7 +135,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
                 var syntaxRoot = await document.GetSyntaxRootAsync().ConfigureAwait(false);
 
-                List<SyntaxTrivia> trivias = new List<SyntaxTrivia>();
+                List<SyntaxTrivia> trivias = [];
 
                 foreach (var diagnostic in diagnostics)
                 {
@@ -144,7 +144,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
                 var tokensWithTrivia = trivias.GroupBy(x => x.Token);
 
-                Dictionary<SyntaxToken, SyntaxToken> replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+                Dictionary<SyntaxToken, SyntaxToken> replacements = [];
 
                 foreach (var tokenWithTrivia in tokensWithTrivia)
                 {
