@@ -31,7 +31,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(MaintainabilityResources.SA1415Description), MaintainabilityResources.ResourceManager, typeof(MaintainabilityResources));
 
     private static readonly DiagnosticDescriptor Descriptor =
-        new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.DisabledByDefault, Description, HelpLink);
+        new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.DisabledByDefault, Description, HelpLink);
 
     private static readonly ImmutableArray<SyntaxKind> MemberDeclarationKinds =
         SyntaxKinds.BaseTypeDeclaration

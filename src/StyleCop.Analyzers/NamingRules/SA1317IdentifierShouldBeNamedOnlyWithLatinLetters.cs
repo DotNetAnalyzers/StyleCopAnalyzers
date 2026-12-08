@@ -28,7 +28,7 @@ internal class SA1317IdentifierShouldBeNamedOnlyWithLatinLetters : DiagnosticAna
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(NamingResources.SA1317Description), NamingResources.ResourceManager, typeof(NamingResources));
 
     private static readonly DiagnosticDescriptor Descriptor =
-        new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.NamingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+        new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.NamingRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
 
     private static readonly Action<SyntaxNodeAnalysisContext> DeclarationAction = HandleDeclaration;
     private static readonly Action<SyntaxNodeAnalysisContext> NamespaceDeclarationAction = HandleNamespaceDeclaration;
