@@ -32,7 +32,7 @@ namespace StyleCop.Analyzers.SpecialRules
         private static readonly DiagnosticDescriptor Descriptor =
 #pragma warning disable IDE0079 // Remove unnecessary suppression
 #pragma warning disable RS1033 // Define diagnostic description correctly (Description ends with formatted exception text)
-            new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.SpecialRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink, customTags: ["CompilationEnd"]);
+            new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.SpecialRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink, customTags: ["CompilationEnd"]);
 #pragma warning restore RS1033 // Define diagnostic description correctly
 #pragma warning restore IDE0079 // Remove unnecessary suppression
 

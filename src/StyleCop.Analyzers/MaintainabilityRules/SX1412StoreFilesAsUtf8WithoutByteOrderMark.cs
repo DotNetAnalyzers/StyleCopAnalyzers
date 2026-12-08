@@ -28,7 +28,7 @@ internal class SX1412StoreFilesAsUtf8WithoutByteOrderMark : DiagnosticAnalyzer
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(MaintainabilityResources.SX1412Description), MaintainabilityResources.ResourceManager, typeof(MaintainabilityResources));
 
     private static readonly DiagnosticDescriptor Descriptor =
-        new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.DisabledByDefault, Description, HelpLink);
+        new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.DisabledByDefault, Description, HelpLink);
 
     private static readonly Action<SyntaxTreeAnalysisContext> SyntaxTreeAction = HandleSyntaxTree;
     private static readonly Encoding Utf8WithoutByteOrderMark = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);

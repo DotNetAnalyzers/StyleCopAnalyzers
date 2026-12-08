@@ -27,7 +27,7 @@ internal class SA1144ZeroWidthCharactersInLiteralsMustBeEscaped : DiagnosticAnal
     private static readonly LocalizableString MessageFormat = new LocalizableResourceString(nameof(ReadabilityResources.SA1144MessageFormat), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(ReadabilityResources.SA1144Description), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
 
-    private static readonly DiagnosticDescriptor Descriptor = new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.ReadabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
+    private static readonly DiagnosticDescriptor Descriptor = new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.ReadabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.EnabledByDefault, Description, HelpLink);
     private static readonly Action<SyntaxNodeAnalysisContext> LiteralExpressionAction = HandleLiteralExpression;
     private static readonly Action<SyntaxNodeAnalysisContext> InterpolatedStringTextAction = HandleInterpolatedStringText;
     private static readonly Action<SyntaxNodeAnalysisContext> InterpolationFormatClauseAction = HandleInterpolationFormatClause;
