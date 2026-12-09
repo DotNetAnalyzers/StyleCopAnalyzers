@@ -36,7 +36,9 @@ namespace StyleCop.Analyzers.MaintainabilityRules
             return Task.FromResult(fixAction);
         }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
         private static async Task<Solution> FixDocumentAsync(Solution solution, DocumentId documentId, ImmutableArray<Diagnostic> diagnostics, string codeActionEquivalenceKey, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
         {
             if (diagnostics.IsEmpty)
             {

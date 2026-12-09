@@ -35,7 +35,9 @@ internal sealed class SX1412FixAllProvider : FixAllProvider
         return Task.FromResult(fixAction);
     }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
     private static async Task<Solution> FixDocumentAsync(Solution solution, DocumentId documentId, ImmutableArray<Diagnostic> diagnostics, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
     {
         if (diagnostics.IsEmpty)
         {
