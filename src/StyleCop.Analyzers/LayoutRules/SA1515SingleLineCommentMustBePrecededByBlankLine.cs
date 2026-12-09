@@ -177,25 +177,15 @@ namespace StyleCop.Analyzers.LayoutRules
                 return false;
             }
 
-            switch (commentText[markerStartIndex])
+            return commentText[markerStartIndex] switch
             {
-            case 'R':
-                return StartsWithMarker(commentText, markerStartIndex, "ReSharper disable", StringComparison.Ordinal, requireWordBoundary: true)
-                    || StartsWithMarker(commentText, markerStartIndex, "ReSharper restore", StringComparison.Ordinal, requireWordBoundary: true);
-
-            case '@':
-                return StartsWithMarker(commentText, markerStartIndex, "@formatter:", StringComparison.Ordinal, requireWordBoundary: false);
-
-            case 'l':
-                return StartsWithMarker(commentText, markerStartIndex, "language=", StringComparison.Ordinal, requireWordBoundary: false);
-
-            case 'N':
-            case 'n':
-                return StartsWithMarker(commentText, markerStartIndex, "NOSONAR", StringComparison.OrdinalIgnoreCase, requireWordBoundary: true);
-
-            default:
-                return false;
-            }
+                'R' => StartsWithMarker(commentText, markerStartIndex, "ReSharper disable", StringComparison.Ordinal, requireWordBoundary: true)
+                                    || StartsWithMarker(commentText, markerStartIndex, "ReSharper restore", StringComparison.Ordinal, requireWordBoundary: true),
+                '@' => StartsWithMarker(commentText, markerStartIndex, "@formatter:", StringComparison.Ordinal, requireWordBoundary: false),
+                'l' => StartsWithMarker(commentText, markerStartIndex, "language=", StringComparison.Ordinal, requireWordBoundary: false),
+                'N' or 'n' => StartsWithMarker(commentText, markerStartIndex, "NOSONAR", StringComparison.OrdinalIgnoreCase, requireWordBoundary: true),
+                _ => false,
+            };
         }
 
         private static bool StartsWithMarker(string commentText, int markerStartIndex, string marker, StringComparison comparison, bool requireWordBoundary)

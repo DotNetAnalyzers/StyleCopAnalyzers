@@ -490,19 +490,11 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
         private static bool IsValidTrivia(SyntaxTrivia trivia)
         {
-            switch (trivia.Kind())
+            return trivia.Kind() switch
             {
-            case SyntaxKind.IfDirectiveTrivia:
-            case SyntaxKind.ElseDirectiveTrivia:
-            case SyntaxKind.ElifDirectiveTrivia:
-            case SyntaxKind.EndIfDirectiveTrivia:
-            case SyntaxKind.DisabledTextTrivia:
-            case SyntaxKind.WhitespaceTrivia:
-                return true;
-
-            default:
-                return false;
-            }
+                SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElseDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia or SyntaxKind.EndIfDirectiveTrivia or SyntaxKind.DisabledTextTrivia or SyntaxKind.WhitespaceTrivia => true,
+                _ => false,
+            };
         }
     }
 }

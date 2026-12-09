@@ -50,39 +50,16 @@ namespace StyleCop.Analyzers.Helpers
         internal static LiteralExpressionSyntax WithLiteralSuffix(this LiteralExpressionSyntax literalExpression, SyntaxKind syntaxKindKeyword)
         {
             string textWithoutSuffix = literalExpression.StripLiteralSuffix();
-
-            string suffix;
-            switch (syntaxKindKeyword)
+            string suffix = syntaxKindKeyword switch
             {
-            case SyntaxKind.UIntKeyword:
-                suffix = "U";
-                break;
-
-            case SyntaxKind.ULongKeyword:
-                suffix = "UL";
-                break;
-
-            case SyntaxKind.LongKeyword:
-                suffix = "L";
-                break;
-
-            case SyntaxKind.FloatKeyword:
-                suffix = "F";
-                break;
-
-            case SyntaxKind.DoubleKeyword:
-                suffix = "D";
-                break;
-
-            case SyntaxKind.DecimalKeyword:
-                suffix = "M";
-                break;
-
-            default:
-                suffix = string.Empty;
-                break;
-            }
-
+                SyntaxKind.UIntKeyword => "U",
+                SyntaxKind.ULongKeyword => "UL",
+                SyntaxKind.LongKeyword => "L",
+                SyntaxKind.FloatKeyword => "F",
+                SyntaxKind.DoubleKeyword => "D",
+                SyntaxKind.DecimalKeyword => "M",
+                _ => string.Empty,
+            };
             return literalExpression.WithToken(SyntaxFactory.ParseToken(textWithoutSuffix + suffix).WithTriviaFrom(literalExpression.Token));
         }
     }

@@ -86,17 +86,12 @@ namespace StyleCop.Analyzers.Helpers
                 return typeDeclaration.Identifier.Text;
             }
 
-            switch (member.Kind())
+            return member.Kind() switch
             {
-            case SyntaxKind.EnumDeclaration:
-                return ((EnumDeclarationSyntax)member).Identifier.Text;
-
-            case SyntaxKind.DelegateDeclaration:
-                return ((DelegateDeclarationSyntax)member).Identifier.Text;
-
-            default:
-                throw new ArgumentException("Unhandled declaration kind: " + member.Kind());
-            }
+                SyntaxKind.EnumDeclaration => ((EnumDeclarationSyntax)member).Identifier.Text,
+                SyntaxKind.DelegateDeclaration => ((DelegateDeclarationSyntax)member).Identifier.Text,
+                _ => throw new ArgumentException("Unhandled declaration kind: " + member.Kind()),
+            };
         }
 
         internal static Location GetNameOrIdentifierLocation(SyntaxNode member)

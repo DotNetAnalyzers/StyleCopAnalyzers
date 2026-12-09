@@ -90,85 +90,35 @@ internal class SA1317IdentifierShouldBeNamedOnlyWithLatinLetters : DiagnosticAna
 
     private static void HandleDeclaration(SyntaxNodeAnalysisContext context)
     {
-        SyntaxToken identifier;
-        switch (context.Node)
+        var identifier = context.Node switch
         {
-        case BaseTypeDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case MethodDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case ConstructorDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case DestructorDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case PropertyDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case EventDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case EnumMemberDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case DelegateDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case VariableDeclaratorSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case ParameterSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case TypeParameterSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case ForEachStatementSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case CatchDeclarationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case FromClauseSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case LetClauseSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case JoinClauseSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case JoinIntoClauseSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case QueryContinuationSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        case LabeledStatementSyntax declaration:
-            identifier = declaration.Identifier;
-            break;
-        default:
-            switch (context.Node.Kind())
+            BaseTypeDeclarationSyntax declaration => declaration.Identifier,
+            MethodDeclarationSyntax declaration => declaration.Identifier,
+            ConstructorDeclarationSyntax declaration => declaration.Identifier,
+            DestructorDeclarationSyntax declaration => declaration.Identifier,
+            PropertyDeclarationSyntax declaration => declaration.Identifier,
+            EventDeclarationSyntax declaration => declaration.Identifier,
+            EnumMemberDeclarationSyntax declaration => declaration.Identifier,
+            DelegateDeclarationSyntax declaration => declaration.Identifier,
+            VariableDeclaratorSyntax declaration => declaration.Identifier,
+            ParameterSyntax declaration => declaration.Identifier,
+            TypeParameterSyntax declaration => declaration.Identifier,
+            ForEachStatementSyntax declaration => declaration.Identifier,
+            CatchDeclarationSyntax declaration => declaration.Identifier,
+            FromClauseSyntax declaration => declaration.Identifier,
+            LetClauseSyntax declaration => declaration.Identifier,
+            JoinClauseSyntax declaration => declaration.Identifier,
+            JoinIntoClauseSyntax declaration => declaration.Identifier,
+            QueryContinuationSyntax declaration => declaration.Identifier,
+            LabeledStatementSyntax declaration => declaration.Identifier,
+            _ => context.Node.Kind() switch
             {
-            case SyntaxKindEx.LocalFunctionStatement:
-                identifier = ((LocalFunctionStatementSyntaxWrapper)context.Node).Identifier;
-                break;
-            case SyntaxKindEx.SingleVariableDesignation:
-                identifier = ((SingleVariableDesignationSyntaxWrapper)context.Node).Identifier;
-                break;
-            case SyntaxKindEx.TupleElement:
-                identifier = ((TupleElementSyntaxWrapper)context.Node).Identifier;
-                break;
-            default:
-                throw new InvalidOperationException("Unexpected declaration kind.");
-            }
-
-            break;
-        }
-
+                SyntaxKindEx.LocalFunctionStatement => ((LocalFunctionStatementSyntaxWrapper)context.Node).Identifier,
+                SyntaxKindEx.SingleVariableDesignation => ((SingleVariableDesignationSyntaxWrapper)context.Node).Identifier,
+                SyntaxKindEx.TupleElement => ((TupleElementSyntaxWrapper)context.Node).Identifier,
+                _ => throw new InvalidOperationException("Unexpected declaration kind."),
+            },
+        };
         CheckIdentifierName(context, identifier);
     }
 

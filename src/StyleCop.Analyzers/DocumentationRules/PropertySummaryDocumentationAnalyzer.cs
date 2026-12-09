@@ -196,39 +196,16 @@ namespace StyleCop.Analyzers.DocumentationRules
                         var getterAccessibility = getter.GetEffectiveAccessibility(context.SemanticModel, context.CancellationToken);
                         var setterAccessibility = setter.GetEffectiveAccessibility(context.SemanticModel, context.CancellationToken);
 
-                        switch (getterAccessibility)
+                        getterVisible = getterAccessibility switch
                         {
-                        case Accessibility.Public:
-                        case Accessibility.ProtectedOrInternal:
-                        case Accessibility.Protected:
-                            getterVisible = true;
-                            break;
-
-                        case Accessibility.Internal:
-                        case Accessibility.ProtectedAndInternal:
-                        case Accessibility.Private:
-                        default:
-                            // The property is externally accessible, so the setter must be more accessible.
-                            getterVisible = false;
-                            break;
-                        }
-
-                        switch (setterAccessibility)
+                            Accessibility.Public or Accessibility.ProtectedOrInternal or Accessibility.Protected => true,
+                            _ => false, // The property is externally accessible, so the setter must be more accessible.
+                        };
+                        setterVisible = setterAccessibility switch
                         {
-                        case Accessibility.Public:
-                        case Accessibility.ProtectedOrInternal:
-                        case Accessibility.Protected:
-                            setterVisible = true;
-                            break;
-
-                        case Accessibility.Internal:
-                        case Accessibility.ProtectedAndInternal:
-                        case Accessibility.Private:
-                        default:
-                            // The property is externally accessible, so the getter must be more accessible.
-                            setterVisible = false;
-                            break;
-                        }
+                            Accessibility.Public or Accessibility.ProtectedOrInternal or Accessibility.Protected => true,
+                            _ => false, // The property is externally accessible, so the getter must be more accessible.
+                        };
                     }
                 }
             }

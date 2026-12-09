@@ -81,19 +81,15 @@ namespace StyleCop.Analyzers.ReadabilityRules
             }
 
             var symbol = semanticModel.GetSymbolInfo(expression).Symbol;
-            switch (symbol)
+            return symbol switch
             {
-            case IFieldSymbol fieldSymbol when fieldSymbol.IsStatic && fieldSymbol.IsReadOnly:
-                return true;
+                IFieldSymbol fieldSymbol when fieldSymbol.IsStatic && fieldSymbol.IsReadOnly => true,
 
-            // NOTE: Without the when clause, this would also treat e.g unary or binary expressions as literals,
-            // since GetSymbolInfo returns the operator method in those cases.
-            case IMethodSymbol when expression is NameSyntax or MemberAccessExpressionSyntax:
-                return true;
-
-            default:
-                return false;
-            }
+                // NOTE: Without the when clause, this would also treat e.g unary or binary expressions as literals,
+                // since GetSymbolInfo returns the operator method in those cases.
+                IMethodSymbol when expression is NameSyntax or MemberAccessExpressionSyntax => true,
+                _ => false,
+            };
         }
     }
 }

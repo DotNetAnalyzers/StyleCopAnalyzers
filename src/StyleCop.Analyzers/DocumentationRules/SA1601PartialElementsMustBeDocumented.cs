@@ -347,20 +347,13 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             private static ISymbol? GetOtherPartialPart(ISymbol symbol)
             {
-                switch (symbol)
+                return symbol switch
                 {
-                case IMethodSymbol method:
-                    return method.PartialImplementationPart ?? method.PartialDefinitionPart;
-
-                case IPropertySymbol property:
-                    return property.PartialImplementationPart() ?? property.PartialDefinitionPart();
-
-                case IEventSymbol @event:
-                    return @event.PartialImplementationPart() ?? @event.PartialDefinitionPart();
-
-                default:
-                    return null;
-                }
+                    IMethodSymbol method => method.PartialImplementationPart ?? method.PartialDefinitionPart,
+                    IPropertySymbol property => property.PartialImplementationPart() ?? property.PartialDefinitionPart(),
+                    IEventSymbol @event => @event.PartialImplementationPart() ?? @event.PartialDefinitionPart(),
+                    _ => null,
+                };
             }
         }
     }

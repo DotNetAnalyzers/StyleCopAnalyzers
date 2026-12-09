@@ -104,48 +104,11 @@ namespace StyleCop.Analyzers.SpacingRules
             var prevToken = token.GetPreviousToken();
 
             // Don't check leading spaces when preceded by a keyword that is already handled by SA1000
-            bool precededByKeyword;
-            switch (prevToken.Kind())
+            var precededByKeyword = prevToken.Kind() switch
             {
-            case SyntaxKind.AwaitKeyword:
-            case SyntaxKind.CaseKeyword:
-            case SyntaxKind.CatchKeyword:
-            case SyntaxKind.CheckedKeyword:
-            case SyntaxKind.DefaultKeyword:
-            case SyntaxKind.FixedKeyword:
-            case SyntaxKind.ForKeyword:
-            case SyntaxKind.ForEachKeyword:
-            case SyntaxKind.FromKeyword:
-            case SyntaxKind.GroupKeyword:
-            case SyntaxKind.IfKeyword:
-            case SyntaxKind.InKeyword:
-            case SyntaxKind.IntoKeyword:
-            case SyntaxKind.JoinKeyword:
-            case SyntaxKind.LetKeyword:
-            case SyntaxKind.LockKeyword:
-            case SyntaxKind.NameOfKeyword:
-            case SyntaxKind.NewKeyword:
-            case SyntaxKind.OrderByKeyword:
-            case SyntaxKind.ReturnKeyword:
-            case SyntaxKind.SelectKeyword:
-            case SyntaxKind.SizeOfKeyword:
-            case SyntaxKind.StackAllocKeyword:
-            case SyntaxKind.SwitchKeyword:
-            case SyntaxKind.ThrowKeyword:
-            case SyntaxKind.TypeOfKeyword:
-            case SyntaxKind.UncheckedKeyword:
-            case SyntaxKind.UsingKeyword:
-            case SyntaxKind.WhereKeyword:
-            case SyntaxKind.WhileKeyword:
-            case SyntaxKind.YieldKeyword:
-                precededByKeyword = true;
-                break;
-
-            default:
-                precededByKeyword = false;
-                break;
-            }
-
+                SyntaxKind.AwaitKeyword or SyntaxKind.CaseKeyword or SyntaxKind.CatchKeyword or SyntaxKind.CheckedKeyword or SyntaxKind.DefaultKeyword or SyntaxKind.FixedKeyword or SyntaxKind.ForKeyword or SyntaxKind.ForEachKeyword or SyntaxKind.FromKeyword or SyntaxKind.GroupKeyword or SyntaxKind.IfKeyword or SyntaxKind.InKeyword or SyntaxKind.IntoKeyword or SyntaxKind.JoinKeyword or SyntaxKind.LetKeyword or SyntaxKind.LockKeyword or SyntaxKind.NameOfKeyword or SyntaxKind.NewKeyword or SyntaxKind.OrderByKeyword or SyntaxKind.ReturnKeyword or SyntaxKind.SelectKeyword or SyntaxKind.SizeOfKeyword or SyntaxKind.StackAllocKeyword or SyntaxKind.SwitchKeyword or SyntaxKind.ThrowKeyword or SyntaxKind.TypeOfKeyword or SyntaxKind.UncheckedKeyword or SyntaxKind.UsingKeyword or SyntaxKind.WhereKeyword or SyntaxKind.WhileKeyword or SyntaxKind.YieldKeyword => true,
+                _ => false,
+            };
             var leadingTriviaList = TriviaHelper.MergeTriviaLists(prevToken.TrailingTrivia, token.LeadingTrivia);
 
             var isFirstOnLine = false;
