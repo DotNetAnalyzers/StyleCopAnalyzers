@@ -56,16 +56,12 @@ internal class SA1144ZeroWidthCharactersInLiteralsMustBeEscaped : DiagnosticAnal
 
     internal static bool IsZeroWidthCharacter(char c)
     {
-        switch (c)
+        return c switch
         {
-        case '\u200B': // ZERO WIDTH SPACE
-        case '\u2060': // WORD JOINER
-        case '\uFEFF': // ZERO WIDTH NO-BREAK SPACE
-            return true;
-
-        default:
-            return false;
-        }
+            // ZERO WIDTH SPACE
+            '\u200B' or '\u2060' or '\uFEFF' => true,
+            _ => false,
+        };
     }
 
     internal static bool ContainsZeroWidthCharacter(string text)
@@ -89,17 +85,12 @@ internal class SA1144ZeroWidthCharactersInLiteralsMustBeEscaped : DiagnosticAnal
     internal static bool SupportsEscapeSequences(SyntaxToken token)
     {
         var text = token.Text;
-        switch (token.Kind())
+        return token.Kind() switch
         {
-        case SyntaxKind.CharacterLiteralToken:
-            return true;
-
-        case SyntaxKind.InterpolatedStringTextToken:
-            return GetInterpolatedString(token)?.StringStartToken.Text == "$\"";
-
-        default:
-            return text.Length > 0 && text[0] == '"' && !text.StartsWith("\"\"\"", StringComparison.Ordinal);
-        }
+            SyntaxKind.CharacterLiteralToken => true,
+            SyntaxKind.InterpolatedStringTextToken => GetInterpolatedString(token)?.StringStartToken.Text == "$\"",
+            _ => text.Length > 0 && text[0] == '"' && !text.StartsWith("\"\"\"", StringComparison.Ordinal),
+        };
     }
 
     /// <summary>

@@ -278,17 +278,13 @@ namespace StyleCop.Analyzers.Settings.ObjectModel
                 return boolValue ? InterfaceDocumentationMode.All : InterfaceDocumentationMode.None;
             }
 
-            switch (value.ToLowerInvariant())
+            return value.ToLowerInvariant() switch
             {
-            case "all":
-                return InterfaceDocumentationMode.All;
-            case "exposed":
-                return InterfaceDocumentationMode.Exposed;
-            case "none":
-                return InterfaceDocumentationMode.None;
-            default:
-                return null;
-            }
+                "all" => (InterfaceDocumentationMode?)InterfaceDocumentationMode.All,
+                "exposed" => (InterfaceDocumentationMode?)InterfaceDocumentationMode.Exposed,
+                "none" => (InterfaceDocumentationMode?)InterfaceDocumentationMode.None,
+                _ => null,
+            };
         }
 
         private static bool IsValidVariableName(string name)

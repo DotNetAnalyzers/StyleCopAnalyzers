@@ -30,31 +30,16 @@ namespace StyleCop.Analyzers.Helpers
 
         public static bool IsReturnType(this TypeSyntax syntax)
         {
-            switch (syntax.Parent.Kind())
+            return syntax.Parent.Kind() switch
             {
-            case SyntaxKind.MethodDeclaration:
-                return ((MethodDeclarationSyntax)syntax.Parent).ReturnType == syntax;
-
-            case SyntaxKind.OperatorDeclaration:
-                return ((OperatorDeclarationSyntax)syntax.Parent).ReturnType == syntax;
-
-            case SyntaxKind.ConversionOperatorDeclaration:
-                return ((ConversionOperatorDeclarationSyntax)syntax.Parent).Type == syntax;
-
-            case SyntaxKind.PropertyDeclaration:
-            case SyntaxKind.IndexerDeclaration:
-            case SyntaxKind.EventDeclaration:
-                return ((BasePropertyDeclarationSyntax)syntax.Parent).Type == syntax;
-
-            case SyntaxKind.VariableDeclaration:
-                return ((VariableDeclarationSyntax)syntax.Parent).Type == syntax;
-
-            case SyntaxKindEx.LocalFunctionStatement:
-                return ((LocalFunctionStatementSyntaxWrapper)syntax.Parent).ReturnType == syntax;
-
-            default:
-                return false;
-            }
+                SyntaxKind.MethodDeclaration => ((MethodDeclarationSyntax)syntax.Parent).ReturnType == syntax,
+                SyntaxKind.OperatorDeclaration => ((OperatorDeclarationSyntax)syntax.Parent).ReturnType == syntax,
+                SyntaxKind.ConversionOperatorDeclaration => ((ConversionOperatorDeclarationSyntax)syntax.Parent).Type == syntax,
+                SyntaxKind.PropertyDeclaration or SyntaxKind.IndexerDeclaration or SyntaxKind.EventDeclaration => ((BasePropertyDeclarationSyntax)syntax.Parent).Type == syntax,
+                SyntaxKind.VariableDeclaration => ((VariableDeclarationSyntax)syntax.Parent).Type == syntax,
+                SyntaxKindEx.LocalFunctionStatement => ((LocalFunctionStatementSyntaxWrapper)syntax.Parent).ReturnType == syntax,
+                _ => false,
+            };
         }
 
         public static TypeSyntax StripRefFromType(this TypeSyntax syntax)

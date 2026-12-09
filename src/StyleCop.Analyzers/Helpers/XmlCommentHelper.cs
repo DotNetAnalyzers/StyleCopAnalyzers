@@ -492,32 +492,20 @@ namespace StyleCop.Analyzers.Helpers
 
         private static bool IsInlineElement(string? localName)
         {
-            switch (localName)
+            return localName switch
             {
-            case CXmlTag:
-            case ParamRefXmlTag:
-            case SeeXmlTag:
-            case TypeParamRefXmlTag:
-                return true;
-
-            default:
-                return false;
-            }
+                CXmlTag or ParamRefXmlTag or SeeXmlTag or TypeParamRefXmlTag => true,
+                _ => false,
+            };
         }
 
         private static bool IsBlockElement(string? localName)
         {
-            switch (localName)
+            return localName switch
             {
-            case CodeXmlTag:
-            case ListXmlTag:
-            case NoteXmlTag:
-            case ParaXmlTag:
-                return true;
-
-            default:
-                return false;
-            }
+                CodeXmlTag or ListXmlTag or NoteXmlTag or ParaXmlTag => true,
+                _ => false,
+            };
         }
 
         private static bool HasBaseList(INamedTypeSymbol? typeSymbol, SyntaxNode node)

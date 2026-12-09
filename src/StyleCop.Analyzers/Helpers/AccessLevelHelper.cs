@@ -118,30 +118,16 @@ namespace StyleCop.Analyzers.Helpers
         /// </exception>
         internal static Accessibility ToAccessibility(this AccessLevel accessLevel)
         {
-            switch (accessLevel)
+            return accessLevel switch
             {
-            case AccessLevel.Public:
-                return Accessibility.Public;
-
-            case AccessLevel.Internal:
-                return Accessibility.Internal;
-
-            case AccessLevel.ProtectedInternal:
-                return Accessibility.ProtectedOrInternal;
-
-            case AccessLevel.Protected:
-                return Accessibility.Protected;
-
-            case AccessLevel.PrivateProtected:
-                return Accessibility.ProtectedAndInternal;
-
-            case AccessLevel.Private:
-                return Accessibility.Private;
-
-            case AccessLevel.NotSpecified:
-            default:
-                throw new ArgumentException($"'AccessLevel.{accessLevel}' does not have a corresponding 'Accessibility' value.");
-            }
+                AccessLevel.Public => Accessibility.Public,
+                AccessLevel.Internal => Accessibility.Internal,
+                AccessLevel.ProtectedInternal => Accessibility.ProtectedOrInternal,
+                AccessLevel.Protected => Accessibility.Protected,
+                AccessLevel.PrivateProtected => Accessibility.ProtectedAndInternal,
+                AccessLevel.Private => Accessibility.Private,
+                _ => throw new ArgumentException($"'AccessLevel.{accessLevel}' does not have a corresponding 'Accessibility' value."),
+            };
         }
 
         internal static Accessibility GetDeclaredAccessibility(this BaseTypeDeclarationSyntax syntax, SemanticModel semanticModel, CancellationToken cancellationToken)
@@ -479,84 +465,33 @@ namespace StyleCop.Analyzers.Helpers
 
         internal static Accessibility CombineEffectiveAccessibility(Accessibility declaredAccessibility, Accessibility enclosingAccessibility)
         {
-            switch (enclosingAccessibility)
+            return enclosingAccessibility switch
             {
-            case Accessibility.NotApplicable:
-            case Accessibility.Private:
-                return enclosingAccessibility;
-
-            case Accessibility.ProtectedAndInternal:
-                switch (declaredAccessibility)
+                Accessibility.NotApplicable or Accessibility.Private => enclosingAccessibility,
+                Accessibility.ProtectedAndInternal => declaredAccessibility switch
                 {
-                case Accessibility.NotApplicable:
-                case Accessibility.Private:
-                    return declaredAccessibility;
-
-                case Accessibility.ProtectedAndInternal:
-                case Accessibility.Internal:
-                case Accessibility.Protected:
-                case Accessibility.ProtectedOrInternal:
-                case Accessibility.Public:
-                default:
-                    return Accessibility.ProtectedAndInternal;
-                }
-
-            case Accessibility.Protected:
-                switch (declaredAccessibility)
+                    Accessibility.NotApplicable or Accessibility.Private => declaredAccessibility,
+                    _ => Accessibility.ProtectedAndInternal,
+                },
+                Accessibility.Protected => declaredAccessibility switch
                 {
-                case Accessibility.NotApplicable:
-                case Accessibility.Private:
-                    return declaredAccessibility;
-
-                case Accessibility.ProtectedAndInternal:
-                case Accessibility.Internal:
-                    return Accessibility.ProtectedAndInternal;
-
-                case Accessibility.Protected:
-                case Accessibility.ProtectedOrInternal:
-                case Accessibility.Public:
-                default:
-                    return Accessibility.Protected;
-                }
-
-            case Accessibility.Internal:
-                switch (declaredAccessibility)
+                    Accessibility.NotApplicable or Accessibility.Private => declaredAccessibility,
+                    Accessibility.ProtectedAndInternal or Accessibility.Internal => Accessibility.ProtectedAndInternal,
+                    _ => Accessibility.Protected,
+                },
+                Accessibility.Internal => declaredAccessibility switch
                 {
-                case Accessibility.NotApplicable:
-                case Accessibility.Private:
-                    return declaredAccessibility;
-
-                case Accessibility.ProtectedAndInternal:
-                case Accessibility.Protected:
-                    return Accessibility.ProtectedAndInternal;
-
-                case Accessibility.Internal:
-                case Accessibility.ProtectedOrInternal:
-                case Accessibility.Public:
-                default:
-                    return Accessibility.Internal;
-                }
-
-            case Accessibility.ProtectedOrInternal:
-                switch (declaredAccessibility)
+                    Accessibility.NotApplicable or Accessibility.Private => declaredAccessibility,
+                    Accessibility.ProtectedAndInternal or Accessibility.Protected => Accessibility.ProtectedAndInternal,
+                    _ => Accessibility.Internal,
+                },
+                Accessibility.ProtectedOrInternal => declaredAccessibility switch
                 {
-                case Accessibility.NotApplicable:
-                case Accessibility.Private:
-                case Accessibility.ProtectedAndInternal:
-                case Accessibility.Protected:
-                case Accessibility.Internal:
-                case Accessibility.ProtectedOrInternal:
-                    return declaredAccessibility;
-
-                case Accessibility.Public:
-                default:
-                    return Accessibility.ProtectedOrInternal;
-                }
-
-            case Accessibility.Public:
-            default:
-                return declaredAccessibility;
-            }
+                    Accessibility.NotApplicable or Accessibility.Private or Accessibility.ProtectedAndInternal or Accessibility.Protected or Accessibility.Internal or Accessibility.ProtectedOrInternal => declaredAccessibility,
+                    _ => Accessibility.ProtectedOrInternal,
+                },
+                _ => declaredAccessibility,
+            };
         }
     }
 }

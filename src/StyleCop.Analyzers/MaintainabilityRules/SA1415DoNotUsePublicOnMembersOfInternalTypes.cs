@@ -362,29 +362,17 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
             return false;
         }
 
-        switch (symbol)
+        return symbol switch
         {
-        case IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: false):
-            return IsEnumeratorType(method.ReturnType, asyncPattern: false, lookup, cancellationToken);
-
-        case IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: true):
-            return IsEnumeratorType(method.ReturnType, asyncPattern: true, lookup, cancellationToken);
-
-        case IMethodSymbol method when IsMoveNext(method, asyncPattern: false, lookup, cancellationToken):
-            return FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken);
-
-        case IMethodSymbol method when IsMoveNext(method, asyncPattern: true, lookup, cancellationToken):
-            return FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken);
-
-        case IPropertySymbol { Name: "Current", IsIndexer: false }:
-        case IFieldSymbol { Name: "Current" }:
-            return FindMoveNext(containingType, asyncPattern: false, lookup, cancellationToken) is not null
-                || FindMoveNext(containingType, asyncPattern: true, lookup, cancellationToken) is not null
-                || lookup.IsBoundPatternMember(symbol, cancellationToken);
-
-        default:
-            return false;
-        }
+            IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: false) => IsEnumeratorType(method.ReturnType, asyncPattern: false, lookup, cancellationToken),
+            IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: true) => IsEnumeratorType(method.ReturnType, asyncPattern: true, lookup, cancellationToken),
+            IMethodSymbol method when IsMoveNext(method, asyncPattern: false, lookup, cancellationToken) => FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken),
+            IMethodSymbol method when IsMoveNext(method, asyncPattern: true, lookup, cancellationToken) => FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken),
+            IPropertySymbol { Name: "Current", IsIndexer: false } or IFieldSymbol { Name: "Current" } => FindMoveNext(containingType, asyncPattern: false, lookup, cancellationToken) is not null
+                            || FindMoveNext(containingType, asyncPattern: true, lookup, cancellationToken) is not null
+                            || lookup.IsBoundPatternMember(symbol, cancellationToken),
+            _ => false,
+        };
     }
 
     private static bool IsGetEnumeratorPatternMethod(IMethodSymbol method, bool asyncPattern)
@@ -701,20 +689,13 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
 
     private static ISymbol DefinitionPart(ISymbol symbol)
     {
-        switch (symbol)
+        return symbol switch
         {
-        case IMethodSymbol method when method.PartialDefinitionPart is not null:
-            return method.PartialDefinitionPart;
-
-        case IPropertySymbol property when property.PartialDefinitionPart() is IPropertySymbol definition:
-            return definition;
-
-        case IEventSymbol ev when ev.PartialDefinitionPart() is IEventSymbol definition:
-            return definition;
-
-        default:
-            return symbol;
-        }
+            IMethodSymbol method when method.PartialDefinitionPart is not null => method.PartialDefinitionPart,
+            IPropertySymbol property when property.PartialDefinitionPart() is IPropertySymbol definition => definition,
+            IEventSymbol ev when ev.PartialDefinitionPart() is IEventSymbol definition => definition,
+            _ => symbol,
+        };
     }
 
     private static bool IsInterfaceImplementationOrOverride(ISymbol? symbol)
@@ -878,17 +859,12 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
             return false;
         }
 
-        switch (symbol)
+        return symbol switch
         {
-        case IFieldSymbol field:
-            return !field.IsStatic && !field.IsConst && !field.IsReadOnly;
-
-        case IPropertySymbol property when !property.IsStatic && !property.IsIndexer && property.SetMethod is { } setter:
-            return setter.DeclaredAccessibility is Accessibility.Public or Accessibility.NotApplicable;
-
-        default:
-            return false;
-        }
+            IFieldSymbol field => !field.IsStatic && !field.IsConst && !field.IsReadOnly,
+            IPropertySymbol property when !property.IsStatic && !property.IsIndexer && property.SetMethod is { } setter => setter.DeclaredAccessibility is Accessibility.Public or Accessibility.NotApplicable,
+            _ => false,
+        };
     }
 
     private static bool HasExplicitInterfaceImplementations(ISymbol symbol)

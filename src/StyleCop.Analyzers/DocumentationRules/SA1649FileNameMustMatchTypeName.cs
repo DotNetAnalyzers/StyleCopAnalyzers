@@ -143,24 +143,15 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             private static bool IsConfiguredTopLevelType(MemberDeclarationSyntax node, ImmutableArray<TopLevelType> topLevelTypes)
             {
-                switch (node.Kind())
+                return node.Kind() switch
                 {
-                case SyntaxKind.ClassDeclaration:
-                case SyntaxKindEx.RecordDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Class);
-                case SyntaxKind.InterfaceDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Interface);
-                case SyntaxKind.StructDeclaration:
-                case SyntaxKindEx.RecordStructDeclaration:
-                case SyntaxKindEx.UnionDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Struct);
-                case SyntaxKind.EnumDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Enum);
-                case SyntaxKind.DelegateDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Delegate);
-                default:
-                    return false;
-                }
+                    SyntaxKind.ClassDeclaration or SyntaxKindEx.RecordDeclaration => topLevelTypes.Contains(TopLevelType.Class),
+                    SyntaxKind.InterfaceDeclaration => topLevelTypes.Contains(TopLevelType.Interface),
+                    SyntaxKind.StructDeclaration or SyntaxKindEx.RecordStructDeclaration or SyntaxKindEx.UnionDeclaration => topLevelTypes.Contains(TopLevelType.Struct),
+                    SyntaxKind.EnumDeclaration => topLevelTypes.Contains(TopLevelType.Enum),
+                    SyntaxKind.DelegateDeclaration => topLevelTypes.Contains(TopLevelType.Delegate),
+                    _ => false,
+                };
             }
 
             private static bool HasName(MemberDeclarationSyntax node)

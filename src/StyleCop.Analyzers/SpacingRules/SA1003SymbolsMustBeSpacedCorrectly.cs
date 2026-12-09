@@ -302,23 +302,14 @@ namespace StyleCop.Analyzers.SpacingRules
                 && !precedingToken.IsKind(SyntaxKind.OpenBracketToken)
                 && !precedingToken.IsKind(SyntaxKindEx.DotDotToken)
                 && !(precedingToken.IsKind(SyntaxKind.OpenBraceToken) && (precedingToken.Parent is InterpolationSyntax));
+            var
 
-            bool analyze;
-            switch (unaryExpression.OperatorToken.Kind())
-            {
-            case SyntaxKind.PlusToken:
-            case SyntaxKind.MinusToken:
-            case SyntaxKind.PlusPlusToken:
-            case SyntaxKind.MinusMinusToken:
                 // These expressions are handled by SA1020, SA1021, SA1022
-                analyze = false;
-                break;
-
-            default:
-                analyze = true;
-                break;
-            }
-
+                analyze = unaryExpression.OperatorToken.Kind() switch
+                {
+                    SyntaxKind.PlusToken or SyntaxKind.MinusToken or SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => false, // These expressions are handled by SA1020, SA1021, SA1022
+                    _ => true,
+                };
             if (analyze)
             {
                 if (followingTrivia.Any(SyntaxKind.SingleLineCommentTrivia) || followingTrivia.Any(SyntaxKind.MultiLineCommentTrivia))
@@ -362,40 +353,15 @@ namespace StyleCop.Analyzers.SpacingRules
             var unaryExpression = (PostfixUnaryExpressionSyntax)context.Node;
             var followingToken = unaryExpression.OperatorToken.GetNextToken();
             var isNullForgivingExpression = unaryExpression.IsKind(SyntaxKindEx.SuppressNullableWarningExpression);
-
-            bool mustHaveTrailingWhitespace;
-            switch (followingToken.Kind())
+            var mustHaveTrailingWhitespace = followingToken.Kind() switch
             {
-            case SyntaxKind.CloseParenToken:
-            case SyntaxKind.CloseBracketToken:
-            case SyntaxKind.SemicolonToken:
-            case SyntaxKind.CommaToken:
-            case SyntaxKind.DotToken:
-            case SyntaxKind.MinusGreaterThanToken:
-            case SyntaxKind.OpenParenToken:
-                mustHaveTrailingWhitespace = false;
-                break;
-
-            case SyntaxKind.OpenBracketToken:
-                mustHaveTrailingWhitespace = !isNullForgivingExpression;
-                break;
-
-            case SyntaxKind.QuestionToken:
-                mustHaveTrailingWhitespace = followingToken.Parent is not ConditionalAccessExpressionSyntax;
-                break;
-
-            case SyntaxKind.CloseBraceToken:
-                mustHaveTrailingWhitespace = followingToken.Parent is not InterpolationSyntax;
-                break;
-
-            case SyntaxKind.ColonToken:
-                mustHaveTrailingWhitespace = followingToken.Parent is not InterpolationFormatClauseSyntax;
-                break;
-
-            default:
-                mustHaveTrailingWhitespace = true;
-                break;
-            }
+                SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.SemicolonToken or SyntaxKind.CommaToken or SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken or SyntaxKind.OpenParenToken => false,
+                SyntaxKind.OpenBracketToken => !isNullForgivingExpression,
+                SyntaxKind.QuestionToken => followingToken.Parent is not ConditionalAccessExpressionSyntax,
+                SyntaxKind.CloseBraceToken => followingToken.Parent is not InterpolationSyntax,
+                SyntaxKind.ColonToken => followingToken.Parent is not InterpolationFormatClauseSyntax,
+                _ => true,
+            };
 
             // Determine if the operator is allowed at the end of a line
             bool allowEndOfLine;

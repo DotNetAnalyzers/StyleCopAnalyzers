@@ -128,60 +128,26 @@ namespace StyleCop.Analyzers.Helpers
 
         internal static SyntaxNode WithModifiers(this SyntaxNode node, SyntaxTokenList modifiers)
         {
-            switch (node.Kind())
+            return node.Kind() switch
             {
-            case SyntaxKind.MethodDeclaration:
-                return ((MethodDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.ConstructorDeclaration:
-                return ((ConstructorDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.OperatorDeclaration:
-                return ((OperatorDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.ConversionOperatorDeclaration:
-                return ((ConversionOperatorDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.PropertyDeclaration:
-                return ((PropertyDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.EventDeclaration:
-                return ((EventDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.IndexerDeclaration:
-                return ((IndexerDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.ClassDeclaration:
-                return ((ClassDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.StructDeclaration:
-                return ((StructDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.InterfaceDeclaration:
-                return ((InterfaceDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.EnumDeclaration:
-                return ((EnumDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-                return ((RecordDeclarationSyntaxWrapper)node).WithModifiers(modifiers).SyntaxNode!;
-
-            case SyntaxKindEx.UnionDeclaration:
-                return ((UnionDeclarationSyntaxWrapper)node).WithModifiers(modifiers).SyntaxNode!;
-
-            case SyntaxKind.DelegateDeclaration:
-                return ((DelegateDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.FieldDeclaration:
-                return ((FieldDeclarationSyntax)node).WithModifiers(modifiers);
-
-            case SyntaxKind.EventFieldDeclaration:
-                return ((EventFieldDeclarationSyntax)node).WithModifiers(modifiers);
-
-            default:
-                return node;
-            }
+                SyntaxKind.MethodDeclaration => ((MethodDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.ConstructorDeclaration => ((ConstructorDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.OperatorDeclaration => ((OperatorDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.ConversionOperatorDeclaration => ((ConversionOperatorDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.PropertyDeclaration => ((PropertyDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.EventDeclaration => ((EventDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.IndexerDeclaration => ((IndexerDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.ClassDeclaration => ((ClassDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.StructDeclaration => ((StructDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.InterfaceDeclaration => ((InterfaceDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.EnumDeclaration => ((EnumDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration => ((RecordDeclarationSyntaxWrapper)node).WithModifiers(modifiers).SyntaxNode!,
+                SyntaxKindEx.UnionDeclaration => ((UnionDeclarationSyntaxWrapper)node).WithModifiers(modifiers).SyntaxNode!,
+                SyntaxKind.DelegateDeclaration => ((DelegateDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.FieldDeclaration => ((FieldDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.EventFieldDeclaration => ((EventFieldDeclarationSyntax)node).WithModifiers(modifiers),
+                _ => node,
+            };
         }
     }
 }

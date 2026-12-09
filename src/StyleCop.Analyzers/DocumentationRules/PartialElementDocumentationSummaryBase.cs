@@ -142,21 +142,14 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static bool IsPartialConstructorOrEventDefinition(SyntaxNode node)
         {
-            switch (node)
+            return node switch
             {
-            case ConstructorDeclarationSyntax constructorDeclaration:
-                // The declaring part of a partial constructor has no body.
-                return constructorDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)
-                    && constructorDeclaration.Body == null
-                    && constructorDeclaration.ExpressionBody() == null;
-
-            case EventFieldDeclarationSyntax eventFieldDeclaration:
-                // The declaring part of a partial event is field-like; the implementing part has accessors.
-                return eventFieldDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword);
-
-            default:
-                return false;
-            }
+                ConstructorDeclarationSyntax constructorDeclaration => constructorDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)
+                                    && constructorDeclaration.Body == null
+                                    && constructorDeclaration.ExpressionBody() == null, // The declaring part of a partial constructor has no body.
+                EventFieldDeclarationSyntax eventFieldDeclaration => eventFieldDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword), // The declaring part of a partial event is field-like; the implementing part has accessors.
+                _ => false,
+            };
         }
 
         private static string ExpandDocumentation(Compilation compilation, DocumentationCommentTriviaSyntax documentCommentTrivia, XmlNodeSyntax includeTag)

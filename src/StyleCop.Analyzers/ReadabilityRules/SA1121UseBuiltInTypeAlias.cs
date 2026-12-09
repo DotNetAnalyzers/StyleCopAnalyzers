@@ -329,30 +329,12 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
             private static bool IsBuiltInTypeName(string name, bool supportsNativeSizedIntegers)
             {
-                switch (name)
+                return name switch
                 {
-                case nameof(Boolean):
-                case nameof(Byte):
-                case nameof(Char):
-                case nameof(Decimal):
-                case nameof(Double):
-                case nameof(Int16):
-                case nameof(Int32):
-                case nameof(Int64):
-                case nameof(Object):
-                case nameof(SByte):
-                case nameof(Single):
-                case nameof(String):
-                case nameof(UInt16):
-                case nameof(UInt32):
-                case nameof(UInt64):
-                    return true;
-                case nameof(IntPtr):
-                case nameof(UIntPtr):
-                    return supportsNativeSizedIntegers;
-                default:
-                    return false;
-                }
+                    nameof(Boolean) or nameof(Byte) or nameof(Char) or nameof(Decimal) or nameof(Double) or nameof(Int16) or nameof(Int32) or nameof(Int64) or nameof(Object) or nameof(SByte) or nameof(Single) or nameof(String) or nameof(UInt16) or nameof(UInt32) or nameof(UInt64) => true,
+                    nameof(IntPtr) or nameof(UIntPtr) => supportsNativeSizedIntegers,
+                    _ => false,
+                };
             }
 
             private static bool IsBuiltInAliasTarget(UsingDirectiveSyntax usingDirective, IdentifierNameSyntax identifierNameSyntax)
@@ -379,17 +361,13 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
             private static bool IsSimpleName(TypeSyntax type)
             {
-                switch (type)
+                return type switch
                 {
-                case IdentifierNameSyntax _:
-                    return true;
-                case QualifiedNameSyntax qualifiedName:
-                    return IsSimpleName(qualifiedName.Left) && IsSimpleName(qualifiedName.Right);
-                case AliasQualifiedNameSyntax aliasQualifiedName:
-                    return IsSimpleName(aliasQualifiedName.Alias) && IsSimpleName(aliasQualifiedName.Name);
-                default:
-                    return false;
-                }
+                    IdentifierNameSyntax _ => true,
+                    QualifiedNameSyntax qualifiedName => IsSimpleName(qualifiedName.Left) && IsSimpleName(qualifiedName.Right),
+                    AliasQualifiedNameSyntax aliasQualifiedName => IsSimpleName(aliasQualifiedName.Alias) && IsSimpleName(aliasQualifiedName.Name),
+                    _ => false,
+                };
             }
 
             private static bool IsNameInNameOfExpression(IdentifierNameSyntax identifierNameSyntax)
