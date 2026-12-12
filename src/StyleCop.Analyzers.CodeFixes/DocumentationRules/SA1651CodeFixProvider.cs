@@ -27,7 +27,7 @@ namespace StyleCop.Analyzers.DocumentationRules
     [Shared]
     internal class SA1651CodeFixProvider : CodeFixProvider
     {
-        private static readonly SyntaxAnnotation NodeToReplaceAnnotation = new SyntaxAnnotation(nameof(NodeToReplaceAnnotation));
+        private static readonly SyntaxAnnotation NodeToReplaceAnnotation = new(nameof(NodeToReplaceAnnotation));
 
         /// <inheritdoc/>
         public override ImmutableArray<string> FixableDiagnosticIds { get; } =
@@ -57,7 +57,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                     continue;
                 }
 
-                if (!(syntax is XmlElementSyntax xmlElementSyntax))
+                if (syntax is not XmlElementSyntax xmlElementSyntax)
                 {
                     // We continue even for placeholders if they are empty elements (XmlEmptyElementSyntax)
                     continue;
@@ -72,13 +72,13 @@ namespace StyleCop.Analyzers.DocumentationRules
                 context.RegisterCodeFix(
                     CodeAction.Create(
                         DocumentationResources.SA1651CodeFix,
-                        cancellationToken => this.GetTransformedDocumentAsync(context.Document, xmlElementSyntax, cancellationToken),
+                        cancellationToken => GetTransformedDocumentAsync(context.Document, xmlElementSyntax, cancellationToken),
                         nameof(SA1651CodeFixProvider)),
                     diagnostic);
             }
         }
 
-        private static IEnumerable<XmlNodeSyntax> RemovePlaceHolder(XmlElementSyntax elementSyntax)
+        private static SyntaxList<XmlNodeSyntax> RemovePlaceHolder(XmlElementSyntax elementSyntax)
         {
             SyntaxList<XmlNodeSyntax> content = elementSyntax.Content;
 
@@ -95,7 +95,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             return content;
         }
 
-        private async Task<Document> GetTransformedDocumentAsync(Document document, XmlElementSyntax elementSyntax, CancellationToken cancellationToken)
+        private static async Task<Document> GetTransformedDocumentAsync(Document document, XmlElementSyntax elementSyntax, CancellationToken cancellationToken)
         {
             if (elementSyntax.Content.Count == 0)
             {

@@ -50,7 +50,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         {
             var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-            if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan) is UsingDirectiveSyntax node))
+            if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan) is not UsingDirectiveSyntax node)
             {
                 return document;
             }
@@ -61,7 +61,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
             return document.WithSyntaxRoot(newSyntaxRoot);
         }
 
-        private static SyntaxNode GetReplacementNode(SemanticModel semanticModel, UsingDirectiveSyntax node, CancellationToken cancellationToken)
+        private static UsingDirectiveSyntax GetReplacementNode(SemanticModel semanticModel, UsingDirectiveSyntax node, CancellationToken cancellationToken)
         {
             SymbolInfo symbolInfo = semanticModel.GetSymbolInfo(node.Name, cancellationToken);
             var symbolNameSyntax = SyntaxFactory.ParseName(symbolInfo.Symbol.ToQualifiedString(node.Name));
@@ -72,17 +72,12 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
         private static TypeSyntax GetReplacementName(TypeSyntax symbolNameSyntax, TypeSyntax nameSyntax)
         {
-            switch (nameSyntax.Kind())
+            return nameSyntax.Kind() switch
             {
-            case SyntaxKind.GenericName:
-                return GetReplacementGenericName(symbolNameSyntax, (GenericNameSyntax)nameSyntax);
-
-            case SyntaxKind.QualifiedName:
-                return GetReplacementQualifiedName((QualifiedNameSyntax)symbolNameSyntax, (QualifiedNameSyntax)nameSyntax);
-
-            default:
-                return symbolNameSyntax;
-            }
+                SyntaxKind.GenericName => GetReplacementGenericName(symbolNameSyntax, (GenericNameSyntax)nameSyntax),
+                SyntaxKind.QualifiedName => GetReplacementQualifiedName((QualifiedNameSyntax)symbolNameSyntax, (QualifiedNameSyntax)nameSyntax),
+                _ => symbolNameSyntax,
+            };
         }
 
         private static NameSyntax GetReplacementGenericName(TypeSyntax symbolNameSyntax, GenericNameSyntax genericNameSyntax)

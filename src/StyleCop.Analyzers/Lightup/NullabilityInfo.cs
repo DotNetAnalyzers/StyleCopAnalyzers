@@ -5,17 +5,11 @@ namespace StyleCop.Analyzers.Lightup;
 
 using System;
 
-internal readonly struct NullabilityInfo : IEquatable<NullabilityInfo>
+internal readonly struct NullabilityInfo(NullableAnnotation annotation, NullableFlowState flowState) : IEquatable<NullabilityInfo>
 {
-    public NullabilityInfo(NullableAnnotation annotation, NullableFlowState flowState)
-    {
-        this.Annotation = annotation;
-        this.FlowState = flowState;
-    }
+    public NullableAnnotation Annotation { get; } = annotation;
 
-    public NullableAnnotation Annotation { get; }
-
-    public NullableFlowState FlowState { get; }
+    public NullableFlowState FlowState { get; } = flowState;
 
     public bool Equals(NullabilityInfo other)
     {

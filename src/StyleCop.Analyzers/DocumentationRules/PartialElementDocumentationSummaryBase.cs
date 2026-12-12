@@ -142,20 +142,69 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static bool IsPartialConstructorOrEventDefinition(SyntaxNode node)
         {
-            switch (node)
+            return node switch
             {
-            case ConstructorDeclarationSyntax constructorDeclaration:
-                // The declaring part of a partial constructor has no body.
-                return constructorDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)
-                    && constructorDeclaration.Body == null
-                    && constructorDeclaration.ExpressionBody() == null;
+                ConstructorDeclarationSyntax constructorDeclaration => constructorDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)
+                                    && constructorDeclaration.Body == null
+                                    && constructorDeclaration.ExpressionBody() == null, // The declaring part of a partial constructor has no body.
+                EventFieldDeclarationSyntax eventFieldDeclaration => eventFieldDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword), // The declaring part of a partial event is field-like; the implementing part has accessors.
+                _ => false,
+            };
+        }
 
-            case EventFieldDeclarationSyntax eventFieldDeclaration:
-                // The declaring part of a partial event is field-like; the implementing part has accessors.
-                return eventFieldDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword);
+        private static string ExpandDocumentation(Compilation compilation, DocumentationCommentTriviaSyntax documentCommentTrivia, XmlNodeSyntax includeTag)
+        {
+            var sb = new StringBuilder();
 
-            default:
-                return false;
+            sb.Append("<member>\n");
+
+            foreach (XmlNodeSyntax xmlNode in documentCommentTrivia.Content)
+            {
+                if (xmlNode == includeTag)
+                {
+                    ExpandIncludeTag(compilation, sb, xmlNode);
+                }
+                else
+                {
+                    sb.Append(xmlNode.ToString()).Append('\n');
+                }
+            }
+
+            sb.Append("</member>\n");
+
+            return sb.ToString();
+        }
+
+        private static void ExpandIncludeTag(Compilation compilation, StringBuilder sb, XmlNodeSyntax xmlNode)
+        {
+            try
+            {
+                var includeElement = XElement.Parse(xmlNode.ToString(), LoadOptions.None);
+
+                var fileAttribute = includeElement.Attribute(XName.Get(XmlCommentHelper.FileAttributeName));
+                var pathAttribute = includeElement.Attribute(XName.Get(XmlCommentHelper.PathAttributeName));
+
+                if ((fileAttribute != null) && (pathAttribute != null))
+                {
+                    var resolver = compilation.Options.XmlReferenceResolver;
+                    if (resolver != null)
+                    {
+                        string resolvedFilePath = resolver.ResolveReference(fileAttribute.Value, null);
+
+                        using var xmlStream = resolver.OpenRead(resolvedFilePath);
+                        var document = XDocument.Load(xmlStream);
+                        var expandedInclude = document.XPathSelectElements(pathAttribute.Value);
+
+                        foreach (var x in expandedInclude!)
+                        {
+                            sb.Append(x.ToString()).Append('\n');
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // if the include tag is invalid, ignore it.
             }
         }
 
@@ -295,10 +344,12 @@ namespace StyleCop.Analyzers.DocumentationRules
                 return;
             }
 
-            Location[] locations = node.Declaration.Variables
+            Location[] locations =
+            [
+                .. node.Declaration.Variables
                 .Where(variable => !variable.Identifier.IsMissing)
-                .Select(variable => variable.Identifier.GetLocation())
-                .ToArray();
+                .Select(variable => variable.Identifier.GetLocation()),
+            ];
 
             Accessibility declaredAccessibility = node.GetDeclaredAccessibility(context.SemanticModel, context.CancellationToken);
             Accessibility effectiveAccessibility = node.GetEffectiveAccessibility(context.SemanticModel, context.CancellationToken);
@@ -317,10 +368,7 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             XElement? completeDocumentation = null;
             var relevantXmlElement = documentation.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag);
-            if (relevantXmlElement == null)
-            {
-                relevantXmlElement = documentation.Content.GetFirstXmlElement(XmlCommentHelper.ContentXmlTag);
-            }
+            relevantXmlElement ??= documentation.Content.GetFirstXmlElement(XmlCommentHelper.ContentXmlTag);
 
             var inheritdocElement = documentation.Content.GetFirstXmlElement(XmlCommentHelper.InheritdocXmlTag);
             if (inheritdocElement != null
@@ -343,7 +391,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                         // TODO: Investigate this further. Possibly add a test with an actual partial implemented method.
                         // Workaround: Roslyn does not support expanding include directives for partial method definitions.
                         //             (see src/Compilers/CSharp/Portable/Compiler/DocumentationCommentCompiler.cs#L315)
-                        rawDocumentation = this.ExpandDocumentation(context.Compilation, documentation, relevantXmlElement);
+                        rawDocumentation = ExpandDocumentation(context.Compilation, documentation, relevantXmlElement);
                     }
                     else
                     {
@@ -361,64 +409,6 @@ namespace StyleCop.Analyzers.DocumentationRules
             }
 
             this.HandleXmlElement(context, needsComment, relevantXmlElement, completeDocumentation, locations);
-        }
-
-        private string ExpandDocumentation(Compilation compilation, DocumentationCommentTriviaSyntax documentCommentTrivia, XmlNodeSyntax includeTag)
-        {
-            var sb = new StringBuilder();
-
-            sb.Append("<member>\n");
-
-            foreach (XmlNodeSyntax xmlNode in documentCommentTrivia.Content)
-            {
-                if (xmlNode == includeTag)
-                {
-                    this.ExpandIncludeTag(compilation, sb, xmlNode);
-                }
-                else
-                {
-                    sb.Append(xmlNode.ToString()).Append('\n');
-                }
-            }
-
-            sb.Append("</member>\n");
-
-            return sb.ToString();
-        }
-
-        private void ExpandIncludeTag(Compilation compilation, StringBuilder sb, XmlNodeSyntax xmlNode)
-        {
-            try
-            {
-                var includeElement = XElement.Parse(xmlNode.ToString(), LoadOptions.None);
-
-                var fileAttribute = includeElement.Attribute(XName.Get(XmlCommentHelper.FileAttributeName));
-                var pathAttribute = includeElement.Attribute(XName.Get(XmlCommentHelper.PathAttributeName));
-
-                if ((fileAttribute != null) && (pathAttribute != null))
-                {
-                    var resolver = compilation.Options.XmlReferenceResolver;
-                    if (resolver != null)
-                    {
-                        string resolvedFilePath = resolver.ResolveReference(fileAttribute.Value, null);
-
-                        using (var xmlStream = resolver.OpenRead(resolvedFilePath))
-                        {
-                            var document = XDocument.Load(xmlStream);
-                            var expandedInclude = document.XPathSelectElements(pathAttribute.Value);
-
-                            foreach (var x in expandedInclude!)
-                            {
-                                sb.Append(x.ToString()).Append('\n');
-                            }
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // if the include tag is invalid, ignore it.
-            }
         }
     }
 }

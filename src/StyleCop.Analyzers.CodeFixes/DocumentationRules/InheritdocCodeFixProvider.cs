@@ -98,27 +98,19 @@ namespace StyleCop.Analyzers.DocumentationRules
         private static async Task<Document> GetTransformedDocumentAsync(Document document, SyntaxNode root, SyntaxToken identifierToken, CancellationToken cancellationToken)
         {
             SemanticModel semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
-            switch (identifierToken.Parent.Kind())
+            return identifierToken.Parent.Kind() switch
             {
-            case SyntaxKind.PropertyDeclaration:
-            case SyntaxKind.EventDeclaration:
-                return await GetTransformedDocumentForBasePropertyDeclarationAsync(document, root, semanticModel, (BasePropertyDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false);
-
-            case SyntaxKind.MethodDeclaration:
-                return await GetTransformedDocumentForMethodDeclarationAsync(document, root, semanticModel, (MethodDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false);
-
-            case SyntaxKind.VariableDeclarator:
-                return await GetTransformedDocumentForEventFieldDeclarationAsync(document, root, semanticModel, (EventFieldDeclarationSyntax)identifierToken.Parent.Parent.Parent, cancellationToken).ConfigureAwait(false);
-
-            case SyntaxKind.IndexerDeclaration:
-                return await GetTransformedDocumentForIndexerDeclarationAsync(document, root, semanticModel, (IndexerDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false);
-
-            default:
-                return document;
-            }
+                SyntaxKind.PropertyDeclaration or SyntaxKind.EventDeclaration => await GetTransformedDocumentForBasePropertyDeclarationAsync(document, root, semanticModel, (BasePropertyDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false),
+                SyntaxKind.MethodDeclaration => await GetTransformedDocumentForMethodDeclarationAsync(document, root, semanticModel, (MethodDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false),
+                SyntaxKind.VariableDeclarator => await GetTransformedDocumentForEventFieldDeclarationAsync(document, root, semanticModel, (EventFieldDeclarationSyntax)identifierToken.Parent.Parent.Parent, cancellationToken).ConfigureAwait(false),
+                SyntaxKind.IndexerDeclaration => await GetTransformedDocumentForIndexerDeclarationAsync(document, root, semanticModel, (IndexerDeclarationSyntax)identifierToken.Parent, cancellationToken).ConfigureAwait(false),
+                _ => document,
+            };
         }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
         private static async Task<Document> GetTransformedDocumentForBasePropertyDeclarationAsync(Document document, SyntaxNode root, SemanticModel semanticModel, BasePropertyDeclarationSyntax basePropertyDeclaration, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
         {
             if (basePropertyDeclaration.ExplicitInterfaceSpecifier == null && !basePropertyDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword))
             {
@@ -132,7 +124,9 @@ namespace StyleCop.Analyzers.DocumentationRules
             return await InsertInheritdocCommentAsync(document, root, basePropertyDeclaration, cancellationToken).ConfigureAwait(false);
         }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
         private static async Task<Document> GetTransformedDocumentForMethodDeclarationAsync(Document document, SyntaxNode root, SemanticModel semanticModel, MethodDeclarationSyntax methodDeclaration, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
         {
             if (methodDeclaration.ExplicitInterfaceSpecifier == null && !methodDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword))
             {
@@ -146,7 +140,9 @@ namespace StyleCop.Analyzers.DocumentationRules
             return await InsertInheritdocCommentAsync(document, root, methodDeclaration, cancellationToken).ConfigureAwait(false);
         }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
         private static async Task<Document> GetTransformedDocumentForEventFieldDeclarationAsync(Document document, SyntaxNode root, SemanticModel semanticModel, EventFieldDeclarationSyntax eventFieldDeclaration, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
         {
             if (!eventFieldDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword))
             {
@@ -166,7 +162,9 @@ namespace StyleCop.Analyzers.DocumentationRules
             return await InsertInheritdocCommentAsync(document, root, eventFieldDeclaration, cancellationToken).ConfigureAwait(false);
         }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
         private static async Task<Document> GetTransformedDocumentForIndexerDeclarationAsync(Document document, SyntaxNode root, SemanticModel semanticModel, IndexerDeclarationSyntax indexerDeclaration, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
         {
             if (indexerDeclaration.ExplicitInterfaceSpecifier == null && !indexerDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword))
             {

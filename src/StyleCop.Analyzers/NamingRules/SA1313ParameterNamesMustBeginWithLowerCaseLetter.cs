@@ -116,7 +116,7 @@ namespace StyleCop.Analyzers.NamingRules
 
         private static bool NameMatchesAbstraction(ParameterSyntax syntax, SemanticModel semanticModel)
         {
-            if (!(syntax.Parent is ParameterListSyntax parameterList))
+            if (syntax.Parent is not ParameterListSyntax parameterList)
             {
                 // This occurs for simple lambda expressions (without parentheses)
                 return false;

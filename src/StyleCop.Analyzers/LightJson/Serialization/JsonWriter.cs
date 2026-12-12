@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace LightJson.Serialization
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System;
     using System.Collections.Generic;
@@ -103,10 +105,7 @@ namespace LightJson.Serialization
         /// </summary>
         public void Dispose()
         {
-            if (this.writer != null)
-            {
-                this.writer.Dispose();
-            }
+            this.writer?.Dispose();
         }
 
         private void Initialize()
@@ -114,7 +113,7 @@ namespace LightJson.Serialization
             this.indent = 0;
             this.isNewLine = true;
             this.writer = new StringWriter();
-            this.renderingCollections = new HashSet<IEnumerable<JsonValue>>();
+            this.renderingCollections = [];
         }
 
         private void Write(string? text)

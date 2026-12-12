@@ -80,7 +80,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
                 var syntaxRoot = await document.GetSyntaxRootAsync().ConfigureAwait(false);
 
-                List<SyntaxTrivia> tokensToFix = new List<SyntaxTrivia>();
+                List<SyntaxTrivia> tokensToFix = [];
                 foreach (var diagnostic in diagnostics)
                 {
                     SyntaxTrivia whitespace = syntaxRoot.FindTrivia(diagnostic.Location.SourceSpan.Start, findInsideTrivia: true);

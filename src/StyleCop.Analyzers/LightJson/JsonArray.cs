@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace LightJson
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System;
     using System.Collections.Generic;
@@ -22,7 +24,7 @@ namespace LightJson
         /// </summary>
         public JsonArray()
         {
-            this.items = new List<JsonValue>();
+            this.items = [];
         }
 
         /// <summary>
@@ -164,14 +166,9 @@ namespace LightJson
             return this.GetEnumerator();
         }
 
-        private class JsonArrayDebugView
+        private class JsonArrayDebugView(JsonArray jsonArray)
         {
-            private readonly JsonArray jsonArray;
-
-            public JsonArrayDebugView(JsonArray jsonArray)
-            {
-                this.jsonArray = jsonArray;
-            }
+            private readonly JsonArray jsonArray = jsonArray;
 
             [DebuggerBrowsable(DebuggerBrowsableState.RootHidden)]
             public JsonValue[] Items

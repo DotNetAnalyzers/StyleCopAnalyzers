@@ -162,7 +162,7 @@ namespace StyleCop.Analyzers.SpacingRules
                 var settings = SettingsHelper.GetStyleCopSettingsInCodeFix(document.Project.AnalyzerOptions, tree, fixAllContext.CancellationToken);
                 SourceText sourceText = await document.GetTextAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
 
-                List<TextChange> changes = new List<TextChange>();
+                List<TextChange> changes = [];
                 foreach (var diagnostic in diagnostics)
                 {
                     changes.Add(FixDiagnostic(settings.Indentation, sourceText, diagnostic));

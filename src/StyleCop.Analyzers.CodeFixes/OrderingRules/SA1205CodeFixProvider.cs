@@ -61,12 +61,12 @@ namespace StyleCop.Analyzers.OrderingRules
             var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
             var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
-            if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan) is TypeDeclarationSyntax typeDeclarationNode))
+            if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan) is not TypeDeclarationSyntax typeDeclarationNode)
             {
                 return document;
             }
 
-            var symbol = semanticModel.GetDeclaredSymbol(typeDeclarationNode);
+            var symbol = semanticModel.GetDeclaredSymbol(typeDeclarationNode, cancellationToken: cancellationToken);
             var accessModifierKinds = GetMissingAccessModifiers(symbol.DeclaredAccessibility);
 
             var keywordToken = typeDeclarationNode.Keyword;
@@ -80,68 +80,46 @@ namespace StyleCop.Analyzers.OrderingRules
 
         private static ImmutableArray<SyntaxKind> GetMissingAccessModifiers(Accessibility accessibility)
         {
-            switch (accessibility)
+            return accessibility switch
             {
-            case Accessibility.Public:
-                return PublicAccessibilityKeywords;
-            case Accessibility.Internal:
-                return InternalAccessibilityKeywords;
-            case Accessibility.Protected:
-                return ProtectedAccessibilityKeywords;
-            case Accessibility.ProtectedOrInternal:
-                return ProtectedOrInternalAccessibilityKeywords;
-            case Accessibility.ProtectedAndInternal:
-                return ProtectedAndInternalAccessibilityKeywords;
-            case Accessibility.Private:
-                return PrivateAccessibilityKeywords;
-            default:
-                // This should not happen!
-                return UnexpectedAccessibilityKeywords;
-            }
+                Accessibility.Public => PublicAccessibilityKeywords,
+                Accessibility.Internal => InternalAccessibilityKeywords,
+                Accessibility.Protected => ProtectedAccessibilityKeywords,
+                Accessibility.ProtectedOrInternal => ProtectedOrInternalAccessibilityKeywords,
+                Accessibility.ProtectedAndInternal => ProtectedAndInternalAccessibilityKeywords,
+                Accessibility.Private => PrivateAccessibilityKeywords,
+                _ => UnexpectedAccessibilityKeywords, // This should not happen!
+            };
         }
 
         // This code was copied from the Roslyn code base (and slightly modified). It can be removed if
         // TypeDeclarationSyntaxExtensions.WithModifiers is made public (Roslyn issue #2186)
         private static TypeDeclarationSyntax? ReplaceModifiers(TypeDeclarationSyntax node, SyntaxTokenList modifiers)
         {
-            switch (node.Kind())
+            return node.Kind() switch
             {
-            case SyntaxKind.ClassDeclaration:
-                return ((ClassDeclarationSyntax)node).WithModifiers(modifiers);
-            case SyntaxKind.InterfaceDeclaration:
-                return ((InterfaceDeclarationSyntax)node).WithModifiers(modifiers);
-            case SyntaxKind.StructDeclaration:
-                return ((StructDeclarationSyntax)node).WithModifiers(modifiers);
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-                return ((RecordDeclarationSyntaxWrapper)node).WithModifiers(modifiers);
-            case SyntaxKindEx.UnionDeclaration:
-                return ((UnionDeclarationSyntaxWrapper)node).WithModifiers(modifiers);
-            }
-
-            return node;
+                SyntaxKind.ClassDeclaration => ((ClassDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.InterfaceDeclaration => ((InterfaceDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKind.StructDeclaration => ((StructDeclarationSyntax)node).WithModifiers(modifiers),
+                SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration => (TypeDeclarationSyntax?)((RecordDeclarationSyntaxWrapper)node).WithModifiers(modifiers),
+                SyntaxKindEx.UnionDeclaration => (TypeDeclarationSyntax?)((UnionDeclarationSyntaxWrapper)node).WithModifiers(modifiers),
+                _ => node,
+            };
         }
 
         // This code was copied from the Roslyn code base (and slightly modified). It can be removed if
         // TypeDeclarationSyntaxExtensions.WithModifiers is made public (Roslyn issue #2186)
         private static TypeDeclarationSyntax? ReplaceKeyword(TypeDeclarationSyntax node, SyntaxToken keyword)
         {
-            switch (node.Kind())
+            return node.Kind() switch
             {
-            case SyntaxKind.ClassDeclaration:
-                return ((ClassDeclarationSyntax)node).WithKeyword(keyword);
-            case SyntaxKind.InterfaceDeclaration:
-                return ((InterfaceDeclarationSyntax)node).WithKeyword(keyword);
-            case SyntaxKind.StructDeclaration:
-                return ((StructDeclarationSyntax)node).WithKeyword(keyword);
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-                return ((RecordDeclarationSyntaxWrapper)node).WithKeyword(keyword);
-            case SyntaxKindEx.UnionDeclaration:
-                return ((UnionDeclarationSyntaxWrapper)node).WithKeyword(keyword);
-            }
-
-            return node;
+                SyntaxKind.ClassDeclaration => ((ClassDeclarationSyntax)node).WithKeyword(keyword),
+                SyntaxKind.InterfaceDeclaration => ((InterfaceDeclarationSyntax)node).WithKeyword(keyword),
+                SyntaxKind.StructDeclaration => ((StructDeclarationSyntax)node).WithKeyword(keyword),
+                SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration => (TypeDeclarationSyntax?)((RecordDeclarationSyntaxWrapper)node).WithKeyword(keyword),
+                SyntaxKindEx.UnionDeclaration => (TypeDeclarationSyntax?)((UnionDeclarationSyntaxWrapper)node).WithKeyword(keyword),
+                _ => node,
+            };
         }
     }
 }

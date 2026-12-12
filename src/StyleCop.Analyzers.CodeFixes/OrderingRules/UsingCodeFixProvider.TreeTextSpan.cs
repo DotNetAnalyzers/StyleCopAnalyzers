@@ -154,7 +154,7 @@ namespace StyleCop.Analyzers.OrderingRules
             /// </summary>
             internal class Builder
             {
-                private readonly List<Builder> children = new List<Builder>();
+                private readonly List<Builder> children = [];
                 private readonly int start;
                 private int end = int.MaxValue;
 

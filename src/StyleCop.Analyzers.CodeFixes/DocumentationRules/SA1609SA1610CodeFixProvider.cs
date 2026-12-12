@@ -48,7 +48,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                     context.RegisterCodeFix(
                         CodeAction.Create(
                             DocumentationResources.SA1609SA1610CodeFix,
-                            cancellationToken => this.GetTransformedDocumentAsync(context.Document, diagnostic, cancellationToken),
+                            cancellationToken => GetTransformedDocumentAsync(context.Document, diagnostic, cancellationToken),
                             nameof(SA1609SA1610CodeFixProvider)),
                         diagnostic);
                 }
@@ -59,17 +59,11 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static bool IsContentElement(XmlNodeSyntax syntax)
         {
-            switch (syntax.Kind())
+            return syntax.Kind() switch
             {
-            case SyntaxKind.XmlCDataSection:
-            case SyntaxKind.XmlElement:
-            case SyntaxKind.XmlEmptyElement:
-            case SyntaxKind.XmlText:
-                return true;
-
-            default:
-                return false;
-            }
+                SyntaxKind.XmlCDataSection or SyntaxKind.XmlElement or SyntaxKind.XmlEmptyElement or SyntaxKind.XmlText => true,
+                _ => false,
+            };
         }
 
         private static SyntaxTrivia GetLastDocumentationCommentExteriorTrivia(SyntaxNode node)
@@ -79,89 +73,10 @@ namespace StyleCop.Analyzers.DocumentationRules
                 .LastOrDefault(trivia => trivia.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia));
         }
 
-        private async Task<Document> GetTransformedDocumentAsync(Document document, Diagnostic diagnostic, CancellationToken cancellationToken)
-        {
-            var documentRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-            SyntaxNode syntax = documentRoot.FindNode(diagnostic.Location.SourceSpan);
-            if (syntax == null)
-            {
-                return document;
-            }
-
-            PropertyDeclarationSyntax propertyDeclarationSyntax = syntax.FirstAncestorOrSelf<PropertyDeclarationSyntax>();
-            if (propertyDeclarationSyntax == null)
-            {
-                return document;
-            }
-
-            DocumentationCommentTriviaSyntax? documentationComment = propertyDeclarationSyntax.GetDocumentationCommentTriviaSyntax();
-            if (documentationComment == null)
-            {
-                return document;
-            }
-
-            if (!(documentationComment.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag) is XmlElementSyntax summaryElement))
-            {
-                return document;
-            }
-
-            SyntaxList<XmlNodeSyntax> summaryContent = summaryElement.Content;
-            if (!this.TryRemoveSummaryPrefix(ref summaryContent, "Gets or sets "))
-            {
-                if (!this.TryRemoveSummaryPrefix(ref summaryContent, "Gets "))
-                {
-                    this.TryRemoveSummaryPrefix(ref summaryContent, "Sets ");
-                }
-            }
-
-            SyntaxList<XmlNodeSyntax> content = summaryContent.WithoutFirstAndLastNewlines();
-            if (!string.IsNullOrWhiteSpace(content.ToFullString()))
-            {
-                // wrap the content in a <placeholder> element for review
-                content = XmlSyntaxFactory.List(XmlSyntaxFactory.PlaceholderElement(content));
-            }
-
-            string newLineText = (await FormattingHelper.GetEndOfLineForCodeFixAsync(document, propertyDeclarationSyntax.GetFirstToken(), cancellationToken).ConfigureAwait(false)).ToFullString();
-
-            XmlElementSyntax valueElement = XmlSyntaxFactory.MultiLineElement(XmlCommentHelper.ValueXmlTag, newLineText, content);
-
-            XmlNodeSyntax leadingNewLine = XmlSyntaxFactory.NewLine(newLineText);
-
-            // HACK: The formatter isn't working when contents are added to an existing documentation comment, so we
-            // manually apply the indentation from the last line of the existing comment to each new line of the
-            // generated content.
-            SyntaxTrivia exteriorTrivia = GetLastDocumentationCommentExteriorTrivia(documentationComment);
-            if (!exteriorTrivia.Token.IsMissing)
-            {
-                leadingNewLine = leadingNewLine.ReplaceExteriorTrivia(exteriorTrivia);
-                valueElement = valueElement.ReplaceExteriorTrivia(exteriorTrivia);
-            }
-
-            // Try to replace an existing <value> element if the comment contains one. Otherwise, add it as a new element.
-            SyntaxNode root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-            SyntaxNode newRoot;
-            XmlNodeSyntax? existingValue = documentationComment.Content.GetFirstXmlElement(XmlCommentHelper.ValueXmlTag);
-            if (existingValue != null)
-            {
-                newRoot = root.ReplaceNode(existingValue, valueElement);
-            }
-            else
-            {
-                DocumentationCommentTriviaSyntax newDocumentationComment = documentationComment.WithContent(
-                    documentationComment.Content.InsertRange(
-                        documentationComment.Content.Count - 1,
-                        XmlSyntaxFactory.List(leadingNewLine, valueElement)));
-
-                newRoot = root.ReplaceNode(documentationComment, newDocumentationComment);
-            }
-
-            return document.WithSyntaxRoot(newRoot);
-        }
-
-        private bool TryRemoveSummaryPrefix(ref SyntaxList<XmlNodeSyntax> summaryContent, string prefix)
+        private static bool TryRemoveSummaryPrefix(ref SyntaxList<XmlNodeSyntax> summaryContent, string prefix)
         {
             XmlNodeSyntax firstContent = summaryContent.FirstOrDefault(IsContentElement);
-            if (!(firstContent is XmlTextSyntax firstText))
+            if (firstContent is not XmlTextSyntax firstText)
             {
                 return false;
             }
@@ -215,6 +130,85 @@ namespace StyleCop.Analyzers.DocumentationRules
             SyntaxToken replaced = SyntaxFactory.Token(prefixToken.LeadingTrivia, prefixToken.Kind(), text, valueText, prefixToken.TrailingTrivia);
             summaryContent = summaryContent.Replace(firstText, firstText.ReplaceToken(prefixToken, replaced));
             return true;
+        }
+
+        private static async Task<Document> GetTransformedDocumentAsync(Document document, Diagnostic diagnostic, CancellationToken cancellationToken)
+        {
+            var documentRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+            SyntaxNode syntax = documentRoot.FindNode(diagnostic.Location.SourceSpan);
+            if (syntax == null)
+            {
+                return document;
+            }
+
+            PropertyDeclarationSyntax propertyDeclarationSyntax = syntax.FirstAncestorOrSelf<PropertyDeclarationSyntax>();
+            if (propertyDeclarationSyntax == null)
+            {
+                return document;
+            }
+
+            DocumentationCommentTriviaSyntax? documentationComment = propertyDeclarationSyntax.GetDocumentationCommentTriviaSyntax();
+            if (documentationComment == null)
+            {
+                return document;
+            }
+
+            if (documentationComment.Content.GetFirstXmlElement(XmlCommentHelper.SummaryXmlTag) is not XmlElementSyntax summaryElement)
+            {
+                return document;
+            }
+
+            SyntaxList<XmlNodeSyntax> summaryContent = summaryElement.Content;
+            if (!TryRemoveSummaryPrefix(ref summaryContent, "Gets or sets "))
+            {
+                if (!TryRemoveSummaryPrefix(ref summaryContent, "Gets "))
+                {
+                    TryRemoveSummaryPrefix(ref summaryContent, "Sets ");
+                }
+            }
+
+            SyntaxList<XmlNodeSyntax> content = summaryContent.WithoutFirstAndLastNewlines();
+            if (!string.IsNullOrWhiteSpace(content.ToFullString()))
+            {
+                // wrap the content in a <placeholder> element for review
+                content = XmlSyntaxFactory.List(XmlSyntaxFactory.PlaceholderElement(content));
+            }
+
+            string newLineText = (await FormattingHelper.GetEndOfLineForCodeFixAsync(document, propertyDeclarationSyntax.GetFirstToken(), cancellationToken).ConfigureAwait(false)).ToFullString();
+
+            XmlElementSyntax valueElement = XmlSyntaxFactory.MultiLineElement(XmlCommentHelper.ValueXmlTag, newLineText, content);
+
+            XmlNodeSyntax leadingNewLine = XmlSyntaxFactory.NewLine(newLineText);
+
+            // HACK: The formatter isn't working when contents are added to an existing documentation comment, so we
+            // manually apply the indentation from the last line of the existing comment to each new line of the
+            // generated content.
+            SyntaxTrivia exteriorTrivia = GetLastDocumentationCommentExteriorTrivia(documentationComment);
+            if (!exteriorTrivia.Token.IsMissing)
+            {
+                leadingNewLine = leadingNewLine.ReplaceExteriorTrivia(exteriorTrivia);
+                valueElement = valueElement.ReplaceExteriorTrivia(exteriorTrivia);
+            }
+
+            // Try to replace an existing <value> element if the comment contains one. Otherwise, add it as a new element.
+            SyntaxNode root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+            SyntaxNode newRoot;
+            XmlNodeSyntax? existingValue = documentationComment.Content.GetFirstXmlElement(XmlCommentHelper.ValueXmlTag);
+            if (existingValue != null)
+            {
+                newRoot = root.ReplaceNode(existingValue, valueElement);
+            }
+            else
+            {
+                DocumentationCommentTriviaSyntax newDocumentationComment = documentationComment.WithContent(
+                    documentationComment.Content.InsertRange(
+                        documentationComment.Content.Count - 1,
+                        XmlSyntaxFactory.List(leadingNewLine, valueElement)));
+
+                newRoot = root.ReplaceNode(documentationComment, newDocumentationComment);
+            }
+
+            return document.WithSyntaxRoot(newRoot);
         }
     }
 }

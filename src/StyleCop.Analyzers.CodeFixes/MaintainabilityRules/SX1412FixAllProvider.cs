@@ -16,40 +16,28 @@ internal sealed class SX1412FixAllProvider : FixAllProvider
 {
     public override Task<CodeAction?> GetFixAsync(FixAllContext fixAllContext)
     {
-        CodeAction? fixAction;
-        switch (fixAllContext.Scope)
+        CodeAction? fixAction = fixAllContext.Scope switch
         {
-        case FixAllScope.Document:
-            fixAction = CodeAction.Create(
-                MaintainabilityResources.SX1412CodeFix,
-                cancellationToken => GetDocumentFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
-                nameof(SX1412FixAllProvider));
-            break;
-
-        case FixAllScope.Project:
-            fixAction = CodeAction.Create(
-                MaintainabilityResources.SX1412CodeFix,
-                cancellationToken => GetProjectFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
-                nameof(SX1412FixAllProvider));
-            break;
-
-        case FixAllScope.Solution:
-            fixAction = CodeAction.Create(
-                MaintainabilityResources.SX1412CodeFix,
-                cancellationToken => GetSolutionFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
-                nameof(SX1412FixAllProvider));
-            break;
-
-        case FixAllScope.Custom:
-        default:
-            fixAction = null;
-            break;
-        }
-
+            FixAllScope.Document => CodeAction.Create(
+                            MaintainabilityResources.SX1412CodeFix,
+                            cancellationToken => GetDocumentFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
+                            nameof(SX1412FixAllProvider)),
+            FixAllScope.Project => CodeAction.Create(
+                            MaintainabilityResources.SX1412CodeFix,
+                            cancellationToken => GetProjectFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
+                            nameof(SX1412FixAllProvider)),
+            FixAllScope.Solution => CodeAction.Create(
+                            MaintainabilityResources.SX1412CodeFix,
+                            cancellationToken => GetSolutionFixesAsync(fixAllContext.WithCancellationToken(cancellationToken)),
+                            nameof(SX1412FixAllProvider)),
+            _ => null,
+        };
         return Task.FromResult(fixAction);
     }
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
     private static async Task<Solution> FixDocumentAsync(Solution solution, DocumentId documentId, ImmutableArray<Diagnostic> diagnostics, CancellationToken cancellationToken)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
     {
         if (diagnostics.IsEmpty)
         {

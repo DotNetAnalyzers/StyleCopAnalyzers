@@ -186,7 +186,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
                     return;
                 }
 
-                if (!(symbol.ContainingSymbol is ITypeSymbol))
+                if (symbol.ContainingSymbol is not ITypeSymbol)
                 {
                     // covers local variables, parameters, etc.
                     return;

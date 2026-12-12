@@ -64,83 +64,31 @@ namespace StyleCop.Analyzers.MaintainabilityRules
 
         private static Task<Document> GetTransformedDocumentAsync(Document document, SyntaxNode root, SyntaxNode declarationNode)
         {
-            SyntaxNode? updatedDeclarationNode;
-            switch (declarationNode.Kind())
+            SyntaxNode? updatedDeclarationNode = declarationNode.Kind() switch
             {
-            case SyntaxKind.ClassDeclaration:
-                updatedDeclarationNode = HandleClassDeclaration((ClassDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.InterfaceDeclaration:
-                updatedDeclarationNode = HandleInterfaceDeclaration((InterfaceDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.EnumDeclaration:
-                updatedDeclarationNode = HandleEnumDeclaration((EnumDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.StructDeclaration:
-                updatedDeclarationNode = HandleStructDeclaration((StructDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-                updatedDeclarationNode = HandleRecordDeclaration((RecordDeclarationSyntaxWrapper)declarationNode);
-                break;
-
-            case SyntaxKindEx.UnionDeclaration:
-                updatedDeclarationNode = HandleUnionDeclaration((UnionDeclarationSyntaxWrapper)declarationNode);
-                break;
-
-            case SyntaxKind.DelegateDeclaration:
-                updatedDeclarationNode = HandleDelegateDeclaration((DelegateDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.EventDeclaration:
-                updatedDeclarationNode = HandleEventDeclaration((EventDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.EventFieldDeclaration:
-                updatedDeclarationNode = HandleEventFieldDeclaration((EventFieldDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.MethodDeclaration:
-                updatedDeclarationNode = HandleMethodDeclaration((MethodDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.PropertyDeclaration:
-                updatedDeclarationNode = HandlePropertyDeclaration((PropertyDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.FieldDeclaration:
-                updatedDeclarationNode = HandleFieldDeclaration((FieldDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.OperatorDeclaration:
-                updatedDeclarationNode = HandleOperatorDeclaration((OperatorDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.ConversionOperatorDeclaration:
-                updatedDeclarationNode = HandleConversionOperatorDeclaration((ConversionOperatorDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.IndexerDeclaration:
-                updatedDeclarationNode = HandleIndexerDeclaration((IndexerDeclarationSyntax)declarationNode);
-                break;
-
-            case SyntaxKind.ConstructorDeclaration:
-                updatedDeclarationNode = HandleConstructorDeclaration((ConstructorDeclarationSyntax)declarationNode);
-                break;
-
-            default:
-                throw new InvalidOperationException("Unhandled declaration kind: " + declarationNode.Kind());
-            }
-
+                SyntaxKind.ClassDeclaration => HandleClassDeclaration((ClassDeclarationSyntax)declarationNode),
+                SyntaxKind.InterfaceDeclaration => HandleInterfaceDeclaration((InterfaceDeclarationSyntax)declarationNode),
+                SyntaxKind.EnumDeclaration => HandleEnumDeclaration((EnumDeclarationSyntax)declarationNode),
+                SyntaxKind.StructDeclaration => HandleStructDeclaration((StructDeclarationSyntax)declarationNode),
+                SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration => HandleRecordDeclaration((RecordDeclarationSyntaxWrapper)declarationNode),
+                SyntaxKindEx.UnionDeclaration => HandleUnionDeclaration((UnionDeclarationSyntaxWrapper)declarationNode),
+                SyntaxKind.DelegateDeclaration => HandleDelegateDeclaration((DelegateDeclarationSyntax)declarationNode),
+                SyntaxKind.EventDeclaration => HandleEventDeclaration((EventDeclarationSyntax)declarationNode),
+                SyntaxKind.EventFieldDeclaration => HandleEventFieldDeclaration((EventFieldDeclarationSyntax)declarationNode),
+                SyntaxKind.MethodDeclaration => HandleMethodDeclaration((MethodDeclarationSyntax)declarationNode),
+                SyntaxKind.PropertyDeclaration => HandlePropertyDeclaration((PropertyDeclarationSyntax)declarationNode),
+                SyntaxKind.FieldDeclaration => HandleFieldDeclaration((FieldDeclarationSyntax)declarationNode),
+                SyntaxKind.OperatorDeclaration => HandleOperatorDeclaration((OperatorDeclarationSyntax)declarationNode),
+                SyntaxKind.ConversionOperatorDeclaration => HandleConversionOperatorDeclaration((ConversionOperatorDeclarationSyntax)declarationNode),
+                SyntaxKind.IndexerDeclaration => HandleIndexerDeclaration((IndexerDeclarationSyntax)declarationNode),
+                SyntaxKind.ConstructorDeclaration => HandleConstructorDeclaration((ConstructorDeclarationSyntax)declarationNode),
+                _ => throw new InvalidOperationException("Unhandled declaration kind: " + declarationNode.Kind()),
+            };
             var newSyntaxRoot = root.ReplaceNode(declarationNode, updatedDeclarationNode);
             return Task.FromResult(document.WithSyntaxRoot(newSyntaxRoot));
         }
 
-        private static SyntaxNode? HandleClassDeclaration(ClassDeclarationSyntax node)
+        private static ClassDeclarationSyntax? HandleClassDeclaration(ClassDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.Keyword;
             if (triviaToken.IsMissing)
@@ -156,7 +104,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleInterfaceDeclaration(InterfaceDeclarationSyntax node)
+        private static InterfaceDeclarationSyntax? HandleInterfaceDeclaration(InterfaceDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.Keyword;
             if (triviaToken.IsMissing)
@@ -172,7 +120,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleEnumDeclaration(EnumDeclarationSyntax node)
+        private static EnumDeclarationSyntax? HandleEnumDeclaration(EnumDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.EnumKeyword;
             if (triviaToken.IsMissing)
@@ -188,7 +136,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleStructDeclaration(StructDeclarationSyntax node)
+        private static StructDeclarationSyntax? HandleStructDeclaration(StructDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.Keyword;
             if (triviaToken.IsMissing)
@@ -204,7 +152,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleRecordDeclaration(RecordDeclarationSyntaxWrapper node)
+        private static TypeDeclarationSyntax? HandleRecordDeclaration(RecordDeclarationSyntaxWrapper node)
         {
             SyntaxToken triviaToken = node.Keyword;
             if (triviaToken.IsMissing)
@@ -221,7 +169,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleUnionDeclaration(UnionDeclarationSyntaxWrapper node)
+        private static TypeDeclarationSyntax? HandleUnionDeclaration(UnionDeclarationSyntaxWrapper node)
         {
             SyntaxToken triviaToken = node.Keyword;
             if (triviaToken.IsMissing)
@@ -238,7 +186,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleDelegateDeclaration(DelegateDeclarationSyntax node)
+        private static DelegateDeclarationSyntax? HandleDelegateDeclaration(DelegateDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.DelegateKeyword;
             if (triviaToken.IsMissing)
@@ -254,7 +202,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleEventDeclaration(EventDeclarationSyntax node)
+        private static EventDeclarationSyntax? HandleEventDeclaration(EventDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.EventKeyword;
             if (triviaToken.IsMissing)
@@ -269,7 +217,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleEventFieldDeclaration(EventFieldDeclarationSyntax node)
+        private static EventFieldDeclarationSyntax? HandleEventFieldDeclaration(EventFieldDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.EventKeyword;
             if (triviaToken.IsMissing)
@@ -284,7 +232,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleMethodDeclaration(MethodDeclarationSyntax node)
+        private static MethodDeclarationSyntax? HandleMethodDeclaration(MethodDeclarationSyntax node)
         {
             TypeSyntax type = node.ReturnType;
             if (type == null || type.IsMissing)
@@ -299,7 +247,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandlePropertyDeclaration(PropertyDeclarationSyntax node)
+        private static PropertyDeclarationSyntax? HandlePropertyDeclaration(PropertyDeclarationSyntax node)
         {
             TypeSyntax type = node.Type;
             if (type == null || type.IsMissing)
@@ -314,7 +262,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleFieldDeclaration(FieldDeclarationSyntax node)
+        private static FieldDeclarationSyntax? HandleFieldDeclaration(FieldDeclarationSyntax node)
         {
             VariableDeclarationSyntax declaration = node.Declaration;
             if (declaration == null || declaration.IsMissing)
@@ -329,7 +277,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleOperatorDeclaration(OperatorDeclarationSyntax node)
+        private static OperatorDeclarationSyntax? HandleOperatorDeclaration(OperatorDeclarationSyntax node)
         {
             TypeSyntax type = node.ReturnType;
             if (type == null || type.IsMissing)
@@ -344,7 +292,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleConversionOperatorDeclaration(ConversionOperatorDeclarationSyntax node)
+        private static ConversionOperatorDeclarationSyntax? HandleConversionOperatorDeclaration(ConversionOperatorDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.ImplicitOrExplicitKeyword;
             if (triviaToken.IsMissing)
@@ -359,7 +307,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleIndexerDeclaration(IndexerDeclarationSyntax node)
+        private static IndexerDeclarationSyntax? HandleIndexerDeclaration(IndexerDeclarationSyntax node)
         {
             TypeSyntax type = node.Type;
             if (type == null || type.IsMissing)
@@ -374,7 +322,7 @@ namespace StyleCop.Analyzers.MaintainabilityRules
                 .WithoutFormatting();
         }
 
-        private static SyntaxNode? HandleConstructorDeclaration(ConstructorDeclarationSyntax node)
+        private static ConstructorDeclarationSyntax? HandleConstructorDeclaration(ConstructorDeclarationSyntax node)
         {
             SyntaxToken triviaToken = node.Identifier;
             if (triviaToken.IsMissing)

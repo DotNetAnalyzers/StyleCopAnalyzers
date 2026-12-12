@@ -54,7 +54,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         {
             var castExpressionSyntax = (CastExpressionSyntax)context.Node;
 
-            if (!(castExpressionSyntax.Type is PredefinedTypeSyntax castingToTypeSyntax))
+            if (castExpressionSyntax.Type is not PredefinedTypeSyntax castingToTypeSyntax)
             {
                 return;
             }

@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace LightJson.Serialization
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System;
 
@@ -84,20 +86,13 @@ namespace LightJson.Serialization
 
         private static string GetDefaultMessage(ErrorType type)
         {
-            switch (type)
+            return type switch
             {
-            case ErrorType.IncompleteMessage:
-                return "The string ended before a value could be parsed.";
-
-            case ErrorType.InvalidOrUnexpectedCharacter:
-                return "The parser encountered an invalid or unexpected character.";
-
-            case ErrorType.DuplicateObjectKeys:
-                return "The parser encountered a JsonObject with duplicate keys.";
-
-            default:
-                return "An error occurred while parsing the JSON message.";
-            }
+                ErrorType.IncompleteMessage => "The string ended before a value could be parsed.",
+                ErrorType.InvalidOrUnexpectedCharacter => "The parser encountered an invalid or unexpected character.",
+                ErrorType.DuplicateObjectKeys => "The parser encountered a JsonObject with duplicate keys.",
+                _ => "An error occurred while parsing the JSON message.",
+            };
         }
     }
 }

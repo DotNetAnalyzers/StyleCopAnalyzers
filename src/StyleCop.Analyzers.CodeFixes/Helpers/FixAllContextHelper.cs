@@ -127,7 +127,9 @@ namespace StyleCop.Analyzers.Helpers
         /// <param name="project">The project.</param>
         /// <returns>A <see cref="Task{TResult}"/> representing the asynchronous operation. When the task completes
         /// successfully, the <see cref="Task{TResult}.Result"/> will contain the requested diagnostics.</returns>
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
         private static async Task<ImmutableArray<Diagnostic>> GetAllDiagnosticsAsync(FixAllContext fixAllContext, Project project)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
         {
             return await fixAllContext.GetAllDiagnosticsAsync(project).ConfigureAwait(false);
         }

@@ -51,7 +51,7 @@ namespace StyleCop.Analyzers.NamingRules
                 var token = root.FindToken(diagnostic.Location.SourceSpan.Start);
                 if (!string.IsNullOrEmpty(token.ValueText))
                 {
-                    var newName = token.ValueText.TrimStart(new[] { '_' });
+                    var newName = token.ValueText.TrimStart(['_']);
 
                     if (!SyntaxFacts.IsValidIdentifier(newName))
                     {
@@ -98,8 +98,8 @@ namespace StyleCop.Analyzers.NamingRules
                     .Select(location => referenceRoot.FindNode(location.Location.SourceSpan, getInnermostNodeForTie: true))
                     .OfType<IdentifierNameSyntax>()
                     .Where(identifier => !(identifier.Parent is MemberAccessExpressionSyntax memberAccess && memberAccess.Name == identifier)
-                        && !(identifier.Parent is MemberBindingExpressionSyntax)
-                        && !(identifier.Parent is NameColonSyntax)
+                        && identifier.Parent is not MemberBindingExpressionSyntax
+                        && identifier.Parent is not NameColonSyntax
                         && !identifier.Ancestors().Any(ancestor => ancestor.IsKind(SyntaxKindEx.ExpressionColon))
                         && !(identifier.Parent is AssignmentExpressionSyntax assignment
                             && assignment.Left == identifier

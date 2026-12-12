@@ -74,7 +74,7 @@ namespace StyleCop.Analyzers.LayoutRules
                 });
         }
 
-        private static IEnumerable<SyntaxTrivia> GetPreviousEmptyLines(SyntaxToken openBrace)
+        private static List<SyntaxTrivia> GetPreviousEmptyLines(SyntaxToken openBrace)
         {
             var result = new List<SyntaxTrivia>();
 
@@ -87,7 +87,7 @@ namespace StyleCop.Analyzers.LayoutRules
                     .Where(t => t.GetLineSpan().StartLinePosition.Line == lineToCheck)
                     .ToList();
                 var endOfLineTrivia = trivias.Where(t => t.IsKind(SyntaxKind.EndOfLineTrivia)).ToList();
-                if (endOfLineTrivia.Any() && trivias.Except(endOfLineTrivia).All(t => t.IsKind(SyntaxKind.WhitespaceTrivia)))
+                if (endOfLineTrivia.Count != 0 && trivias.Except(endOfLineTrivia).All(t => t.IsKind(SyntaxKind.WhitespaceTrivia)))
                 {
                     lineToCheck--;
                     result.AddRange(trivias);
@@ -108,7 +108,9 @@ namespace StyleCop.Analyzers.LayoutRules
 
             protected override string CodeActionTitle => LayoutResources.SA1509CodeFix;
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
             protected override async Task<SyntaxNode?> FixAllInDocumentAsync(FixAllContext fixAllContext, Document document, ImmutableArray<Diagnostic> diagnostics)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
                 => await GetTransformedDocumentAsync(document, diagnostics, fixAllContext.CancellationToken).ConfigureAwait(false);
         }
     }

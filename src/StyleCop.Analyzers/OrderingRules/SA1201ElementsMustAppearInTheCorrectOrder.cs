@@ -140,7 +140,7 @@ namespace StyleCop.Analyzers.OrderingRules
             SyntaxKind.StructDeclaration,
             SyntaxKind.ClassDeclaration);
 
-        private static readonly Dictionary<SyntaxKind, string> MemberNames = new Dictionary<SyntaxKind, string>
+        private static readonly Dictionary<SyntaxKind, string> MemberNames = new()
         {
             [SyntaxKind.NamespaceDeclaration] = "a namespace",
             [SyntaxKindEx.FileScopedNamespaceDeclaration] = "a namespace",
@@ -343,7 +343,7 @@ namespace StyleCop.Analyzers.OrderingRules
                             InterruptedGroupDescriptor,
                             NamedTypeHelpers.GetNameOrIdentifierLocation(interruption),
                             additionalLocations: ImmutableArray.Create(NamedTypeHelpers.GetNameOrIdentifierLocation(member)),
-                            messageArgs: new object[] { MemberKindOrder.GetKindName(interruption.Kind()), MemberKindOrder.GetKindName(member.Kind()) }));
+                            messageArgs: [MemberKindOrder.GetKindName(interruption.Kind()), MemberKindOrder.GetKindName(member.Kind())]));
                     }
                 }
 

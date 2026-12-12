@@ -73,8 +73,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
                 return;
             }
 
-            var accessorDeclaration = attributeList.Parent as AccessorDeclarationSyntax;
-            if (accessorDeclaration != null
+            if (attributeList.Parent is AccessorDeclarationSyntax accessorDeclaration
                 && accessorDeclaration.Body == null
                 && accessorDeclaration.ExpressionBody() == null
                 && accessorDeclaration.Parent?.Parent is PropertyDeclarationSyntax)

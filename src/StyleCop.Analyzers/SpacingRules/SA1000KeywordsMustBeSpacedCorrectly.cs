@@ -52,10 +52,10 @@ namespace StyleCop.Analyzers.SpacingRules
         private static readonly Action<SyntaxNodeAnalysisContext> InvocationExpressionAction = HandleInvocationExpression;
         private static readonly Action<SyntaxNodeAnalysisContext> IdentifierNameAction = HandleIdentifierName;
         private static readonly ReportDiagnosticCallback<SyntaxTreeAnalysisContext> ReportSyntaxTreeDiagnostic =
-            (ref SyntaxTreeAnalysisContext context, Diagnostic diagnostic) => context.ReportDiagnostic(diagnostic);
+            static (ref context, diagnostic) => context.ReportDiagnostic(diagnostic);
 
         private static readonly ReportDiagnosticCallback<SyntaxNodeAnalysisContext> ReportSyntaxNodeDiagnostic =
-            (ref SyntaxNodeAnalysisContext context, Diagnostic diagnostic) => context.ReportDiagnostic(diagnostic);
+            static (ref context, diagnostic) => context.ReportDiagnostic(diagnostic);
 
         private delegate void ReportDiagnosticCallback<TContext>(ref TContext context, Diagnostic diagnostic);
 
@@ -194,7 +194,7 @@ namespace StyleCop.Analyzers.SpacingRules
         private static void HandleInvocationExpression(SyntaxNodeAnalysisContext context)
         {
             InvocationExpressionSyntax invocationExpressionSyntax = (InvocationExpressionSyntax)context.Node;
-            if (!(invocationExpressionSyntax.Expression is IdentifierNameSyntax identifierNameSyntax))
+            if (invocationExpressionSyntax.Expression is not IdentifierNameSyntax identifierNameSyntax)
             {
                 return;
             }

@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace LightJson
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System;
     using System.Collections.Generic;
@@ -20,7 +22,7 @@ namespace LightJson
         /// <summary>
         /// Represents a null JsonValue.
         /// </summary>
-        public static readonly JsonValue Null = new JsonValue(JsonValueType.Null, default, null);
+        public static readonly JsonValue Null = new(JsonValueType.Null, default, null);
 
         private readonly JsonValueType type;
         private readonly object? reference;
@@ -270,24 +272,14 @@ namespace LightJson
         {
             get
             {
-                switch (this.Type)
+                return this.Type switch
                 {
-                case JsonValueType.Boolean:
-                    return this.value == 1;
-
-                case JsonValueType.Number:
-                    return this.value != 0;
-
-                case JsonValueType.String:
-                    return (string)this.reference! != string.Empty;
-
-                case JsonValueType.Object:
-                case JsonValueType.Array:
-                    return true;
-
-                default:
-                    return false;
-                }
+                    JsonValueType.Boolean => this.value == 1,
+                    JsonValueType.Number => this.value != 0,
+                    JsonValueType.String => (string)this.reference! != string.Empty,
+                    JsonValueType.Object or JsonValueType.Array => true,
+                    _ => false,
+                };
             }
         }
 
@@ -359,22 +351,15 @@ namespace LightJson
         {
             get
             {
-                switch (this.Type)
+                return this.Type switch
                 {
-                case JsonValueType.Boolean:
-                    return (this.value == 1)
-                        ? "true"
-                        : "false";
-
-                case JsonValueType.Number:
-                    return this.value.ToString(CultureInfo.InvariantCulture);
-
-                case JsonValueType.String:
-                    return (string)this.reference!;
-
-                default:
-                    return null;
-                }
+                    JsonValueType.Boolean => (this.value == 1)
+                                            ? "true"
+                                            : "false",
+                    JsonValueType.Number => this.value.ToString(CultureInfo.InvariantCulture),
+                    JsonValueType.String => (string)this.reference!,
+                    _ => null,
+                };
             }
         }
 
@@ -435,20 +420,12 @@ namespace LightJson
         {
             get
             {
-                switch (this.Type)
+                return this.Type switch
                 {
-                case JsonValueType.Boolean:
-                case JsonValueType.Number:
-                    return this.value;
-
-                case JsonValueType.String:
-                case JsonValueType.Object:
-                case JsonValueType.Array:
-                    return this.reference;
-
-                default:
-                    return null;
-                }
+                    JsonValueType.Boolean or JsonValueType.Number => this.value,
+                    JsonValueType.String or JsonValueType.Object or JsonValueType.Array => this.reference,
+                    _ => null,
+                };
             }
         }
 
@@ -847,14 +824,9 @@ namespace LightJson
             }
         }
 
-        private class JsonValueDebugView
+        private class JsonValueDebugView(JsonValue jsonValue)
         {
-            private readonly JsonValue jsonValue;
-
-            public JsonValueDebugView(JsonValue jsonValue)
-            {
-                this.jsonValue = jsonValue;
-            }
+            private readonly JsonValue jsonValue = jsonValue;
 
             [DebuggerBrowsable(DebuggerBrowsableState.RootHidden)]
             public JsonObject? ObjectView

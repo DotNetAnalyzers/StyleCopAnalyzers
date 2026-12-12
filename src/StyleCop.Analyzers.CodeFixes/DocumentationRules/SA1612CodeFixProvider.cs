@@ -104,7 +104,7 @@ internal class SA1612CodeFixProvider : CodeFixProvider
         }
 
         SyntaxList<XmlNodeSyntax> content = documentation.Content;
-        int[] parameterIndexes = parameterElements.Select(content.IndexOf).ToArray();
+        int[] parameterIndexes = [.. parameterElements.Select(content.IndexOf)];
         int existingElementCount = parameterIndexes.Length;
         int replacementCount = Math.Min(orderedElements.Count, existingElementCount);
         for (int i = existingElementCount - 1; i >= orderedElements.Count; i--)
@@ -185,7 +185,7 @@ internal class SA1612CodeFixProvider : CodeFixProvider
             ?? (SyntaxNode?)node.FirstAncestorOrSelf<TypeDeclarationSyntax>();
     }
 
-    private static IEnumerable<ParameterSyntax>? GetParameters(SyntaxNode declaration)
+    private static SeparatedSyntaxList<ParameterSyntax>? GetParameters(SyntaxNode declaration)
     {
         return (declaration as BaseMethodDeclarationSyntax)?.ParameterList.Parameters
             ?? (declaration as IndexerDeclarationSyntax)?.ParameterList.Parameters

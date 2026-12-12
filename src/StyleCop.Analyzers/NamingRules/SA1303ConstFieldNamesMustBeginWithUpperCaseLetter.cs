@@ -58,7 +58,7 @@ namespace StyleCop.Analyzers.NamingRules
         {
             public static void HandleFieldDeclaration(SymbolAnalysisContext context)
             {
-                if (!(context.Symbol is IFieldSymbol symbol) || !symbol.IsConst || symbol.ContainingType?.TypeKind == TypeKind.Enum)
+                if (context.Symbol is not IFieldSymbol symbol || !symbol.IsConst || symbol.ContainingType?.TypeKind == TypeKind.Enum)
                 {
                     return;
                 }

@@ -64,17 +64,12 @@ namespace StyleCop.Analyzers.LayoutRules
                 return null;
             }
 
-            switch (codeFixAction)
+            return codeFixAction switch
             {
-            case SA1516ElementsMustBeSeparatedByBlankLine.InsertBlankLineValue:
-                return true;
-
-            case SA1516ElementsMustBeSeparatedByBlankLine.RemoveBlankLinesValue:
-                return false;
-
-            default:
-                return null;
-            }
+                SA1516ElementsMustBeSeparatedByBlankLine.InsertBlankLineValue => true,
+                SA1516ElementsMustBeSeparatedByBlankLine.RemoveBlankLinesValue => false,
+                _ => null,
+            };
         }
 
         private static async Task<Document> GetTransformedDocumentAsync(Document document, SyntaxNode syntaxRoot, Diagnostic diagnostic, bool insertBlankLine, CancellationToken cancellationToken)
@@ -181,7 +176,7 @@ namespace StyleCop.Analyzers.LayoutRules
                 var options = document.Project.Solution.Workspace.Options;
 
                 // Using token replacement, because node replacement will do nothing when replacing child nodes from a replaced parent node.
-                Dictionary<SyntaxToken, SyntaxToken> replaceMap = new Dictionary<SyntaxToken, SyntaxToken>();
+                Dictionary<SyntaxToken, SyntaxToken> replaceMap = [];
 
                 foreach (var diagnostic in diagnostics)
                 {

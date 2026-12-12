@@ -86,17 +86,12 @@ namespace StyleCop.Analyzers.Helpers
                 return typeDeclaration.Identifier.Text;
             }
 
-            switch (member.Kind())
+            return member.Kind() switch
             {
-            case SyntaxKind.EnumDeclaration:
-                return ((EnumDeclarationSyntax)member).Identifier.Text;
-
-            case SyntaxKind.DelegateDeclaration:
-                return ((DelegateDeclarationSyntax)member).Identifier.Text;
-
-            default:
-                throw new ArgumentException("Unhandled declaration kind: " + member.Kind());
-            }
+                SyntaxKind.EnumDeclaration => ((EnumDeclarationSyntax)member).Identifier.Text,
+                SyntaxKind.DelegateDeclaration => ((DelegateDeclarationSyntax)member).Identifier.Text,
+                _ => throw new ArgumentException("Unhandled declaration kind: " + member.Kind()),
+            };
         }
 
         internal static Location GetNameOrIdentifierLocation(SyntaxNode member)
@@ -108,20 +103,20 @@ namespace StyleCop.Analyzers.Helpers
                 location = ((TypeDeclarationSyntax)member).Keyword.GetLocation();
             }
 
-            location = location ?? (member as PropertyDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as FieldDeclarationSyntax)?.Declaration?.Variables.FirstOrDefault()?.Identifier.GetLocation();
-            location = location ?? (member as MethodDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as ConstructorDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as DestructorDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as BaseTypeDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as NamespaceDeclarationSyntax)?.Name.GetLocation();
-            location = location ?? (member as UsingDirectiveSyntax)?.Name.GetLocation();
-            location = location ?? (member as ExternAliasDirectiveSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as AccessorDeclarationSyntax)?.Keyword.GetLocation();
-            location = location ?? (member as DelegateDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as EventDeclarationSyntax)?.Identifier.GetLocation();
-            location = location ?? (member as IndexerDeclarationSyntax)?.ThisKeyword.GetLocation();
-            location = location ?? member.GetLocation();
+            location ??= (member as PropertyDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as FieldDeclarationSyntax)?.Declaration?.Variables.FirstOrDefault()?.Identifier.GetLocation();
+            location ??= (member as MethodDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as ConstructorDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as DestructorDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as BaseTypeDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as NamespaceDeclarationSyntax)?.Name.GetLocation();
+            location ??= (member as UsingDirectiveSyntax)?.Name.GetLocation();
+            location ??= (member as ExternAliasDirectiveSyntax)?.Identifier.GetLocation();
+            location ??= (member as AccessorDeclarationSyntax)?.Keyword.GetLocation();
+            location ??= (member as DelegateDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as EventDeclarationSyntax)?.Identifier.GetLocation();
+            location ??= (member as IndexerDeclarationSyntax)?.ThisKeyword.GetLocation();
+            location ??= member.GetLocation();
             return location;
         }
 

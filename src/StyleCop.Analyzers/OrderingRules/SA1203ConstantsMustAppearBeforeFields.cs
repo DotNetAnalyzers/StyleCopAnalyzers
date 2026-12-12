@@ -69,7 +69,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
             foreach (var member in members)
             {
-                if (!(member is FieldDeclarationSyntax field))
+                if (member is not FieldDeclarationSyntax field)
                 {
                     continue;
                 }

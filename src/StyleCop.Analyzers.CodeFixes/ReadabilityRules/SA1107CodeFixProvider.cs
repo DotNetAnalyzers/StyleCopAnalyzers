@@ -26,7 +26,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
     [Shared]
     internal class SA1107CodeFixProvider : CodeFixProvider
     {
-        private static readonly SA1107FixAllProvider FixAllProvider = new SA1107FixAllProvider();
+        private static readonly SA1107FixAllProvider FixAllProvider = new();
 
         /// <inheritdoc/>
         public override ImmutableArray<string> FixableDiagnosticIds { get; } =
@@ -82,7 +82,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
             };
 
             var newRoot = root.ReplaceTokens(
-                new[] { previousToken, firstToken },
+                [previousToken, firstToken],
                 (originalToken, rewrittenToken) => replacementTokens[originalToken]);
             return document.WithSyntaxRoot(newRoot);
         }

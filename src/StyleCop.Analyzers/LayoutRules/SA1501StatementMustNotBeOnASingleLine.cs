@@ -152,11 +152,11 @@ namespace StyleCop.Analyzers.LayoutRules
                 return;
             }
 
-            List<StatementSyntax> clauses = new List<StatementSyntax>();
+            List<StatementSyntax> clauses = [];
             for (IfStatementSyntax? current = ifStatement; current != null; current = current.Else?.Statement as IfStatementSyntax)
             {
                 clauses.Add(current.Statement);
-                if (current.Else != null && !(current.Else.Statement is IfStatementSyntax))
+                if (current.Else != null && current.Else.Statement is not IfStatementSyntax)
                 {
                     clauses.Add(current.Else.Statement);
                 }

@@ -348,7 +348,7 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static SyntaxList<XmlNodeSyntax> RemoveTrailingEmptyLines(SyntaxList<XmlNodeSyntax> content)
         {
-            if (!(content[content.Count - 1] is XmlTextSyntax xmlText))
+            if (content[content.Count - 1] is not XmlTextSyntax xmlText)
             {
                 return content;
             }
@@ -378,7 +378,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             {
                 var newContent = content.RemoveAt(content.Count - 1);
                 newContent = newContent
-                    .Add(XmlSyntaxFactory.Text(xmlText.TextTokens.Take(firstEmptyToken).ToArray()))
+                    .Add(XmlSyntaxFactory.Text([.. xmlText.TextTokens.Take(firstEmptyToken)]))
                     .Add(XmlSyntaxFactory.Text(xmlText.TextTokens.Last()));
                 return newContent;
             }

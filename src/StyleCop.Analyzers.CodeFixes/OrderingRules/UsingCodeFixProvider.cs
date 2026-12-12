@@ -28,8 +28,8 @@ namespace StyleCop.Analyzers.OrderingRules
     {
         private const string SystemUsingDirectiveIdentifier = nameof(System);
 
-        private static readonly List<UsingDirectiveSyntax> EmptyUsingsList = new List<UsingDirectiveSyntax>();
-        private static readonly SyntaxAnnotation UsingCodeFixAnnotation = new SyntaxAnnotation(nameof(UsingCodeFixAnnotation));
+        private static readonly List<UsingDirectiveSyntax> EmptyUsingsList = [];
+        private static readonly SyntaxAnnotation UsingCodeFixAnnotation = new(nameof(UsingCodeFixAnnotation));
         private static readonly SymbolDisplayFormat FullNamespaceDisplayFormat = SymbolDisplayFormat.FullyQualifiedFormat
             .WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted)
             .WithMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers);
@@ -124,7 +124,7 @@ namespace StyleCop.Analyzers.OrderingRules
             if (usingDirectivesPlacement == UsingDirectivesPlacement.Preserve)
             {
                 BuildReplaceMapForNamespaces(usingsHelper, replaceMap, settings.Indentation, endOfLine, false);
-                stripList = new List<UsingDirectiveSyntax>();
+                stripList = [];
             }
             else
             {
@@ -138,14 +138,14 @@ namespace StyleCop.Analyzers.OrderingRules
 
             if (usingDirectivesPlacement == UsingDirectivesPlacement.InsideNamespace)
             {
-                newSyntaxRoot = AddUsingsToNamespace(newSyntaxRoot, endOfLine, usingsHelper, usingsIndentation, replaceMap.Any());
+                newSyntaxRoot = AddUsingsToNamespace(newSyntaxRoot, endOfLine, usingsHelper, usingsIndentation, replaceMap.Count != 0);
                 newSyntaxRoot = MoveExternAliasesToNamespace(newSyntaxRoot, endOfLine, usingsIndentation, compilationUnit.Usings);
             }
 
             if (usingDirectivesPlacement != UsingDirectivesPlacement.Preserve)
             {
                 bool onlyGlobal = usingDirectivesPlacement == UsingDirectivesPlacement.InsideNamespace;
-                newSyntaxRoot = AddUsingsToCompilationRoot(newSyntaxRoot, endOfLine, usingsHelper, replaceMap.Any(), onlyGlobal);
+                newSyntaxRoot = AddUsingsToCompilationRoot(newSyntaxRoot, endOfLine, usingsHelper, replaceMap.Count != 0, onlyGlobal);
 
                 if (usingDirectivesPlacement == UsingDirectivesPlacement.OutsideNamespace)
                 {
@@ -234,7 +234,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
         private static List<UsingDirectiveSyntax> BuildStripList(UsingsSorter usingsHelper)
         {
-            return usingsHelper.GetContainedUsings(TreeTextSpan.Empty).ToList();
+            return [.. usingsHelper.GetContainedUsings(TreeTextSpan.Empty)];
         }
 
         private static void BuildReplaceMapForNamespaces(UsingsSorter usingsHelper, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, IndentationSettings indentationSettings, SyntaxTrivia endOfLine, bool qualifyNames)
@@ -601,19 +601,12 @@ namespace StyleCop.Analyzers.OrderingRules
             return syntaxRoot.ReplaceToken(firstToken, firstToken.WithLeadingTrivia(newLeadingTrivia));
         }
 
-        private class UsingSyntaxRewriter : CSharpSyntaxRewriter
+        private class UsingSyntaxRewriter(List<UsingDirectiveSyntax> stripList, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, ImmutableArray<SyntaxTrivia> fileHeader) : CSharpSyntaxRewriter
         {
-            private readonly List<UsingDirectiveSyntax> stripList;
-            private readonly Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap;
-            private readonly ImmutableArray<SyntaxTrivia> fileHeader;
-            private readonly LinkedList<SyntaxToken> tokensToStrip = new LinkedList<SyntaxToken>();
-
-            public UsingSyntaxRewriter(List<UsingDirectiveSyntax> stripList, Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap, ImmutableArray<SyntaxTrivia> fileHeader)
-            {
-                this.stripList = stripList;
-                this.replaceMap = replaceMap;
-                this.fileHeader = fileHeader;
-            }
+            private readonly List<UsingDirectiveSyntax> stripList = stripList;
+            private readonly Dictionary<UsingDirectiveSyntax, UsingDirectiveSyntax> replaceMap = replaceMap;
+            private readonly ImmutableArray<SyntaxTrivia> fileHeader = fileHeader;
+            private readonly LinkedList<SyntaxToken> tokensToStrip = new();
 
             public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node)
             {
@@ -646,10 +639,8 @@ namespace StyleCop.Analyzers.OrderingRules
 
             public override SyntaxToken VisitToken(SyntaxToken token)
             {
-                if (this.tokensToStrip.Contains(token))
+                if (this.tokensToStrip.Remove(token))
                 {
-                    this.tokensToStrip.Remove(token);
-
                     var index = TriviaHelper.IndexOfFirstNonBlankLineTrivia(token.LeadingTrivia);
                     var newLeadingTrivia = (index == -1) ? SyntaxFactory.TriviaList() : SyntaxFactory.TriviaList(token.LeadingTrivia.Skip(index));
                     return token.WithLeadingTrivia(newLeadingTrivia);

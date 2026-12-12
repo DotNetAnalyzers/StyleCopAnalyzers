@@ -22,15 +22,11 @@ internal static class TypeDeclarationSyntaxExtensions
         if (!LightupHelpers.SupportsCSharp12)
         {
             // Prior to C# 12, the ParameterList property in RecordDeclarationSyntax did not override a base method.
-            switch (syntax.Kind())
+            return syntax.Kind() switch
             {
-            case SyntaxKindEx.RecordDeclaration:
-            case SyntaxKindEx.RecordStructDeclaration:
-                return ((RecordDeclarationSyntaxWrapper)syntax).ParameterList;
-
-            default:
-                return null;
-            }
+                SyntaxKindEx.RecordDeclaration or SyntaxKindEx.RecordStructDeclaration => ((RecordDeclarationSyntaxWrapper)syntax).ParameterList,
+                _ => null,
+            };
         }
 
         return ParameterListAccessor(syntax);

@@ -17,10 +17,10 @@ namespace StyleCop.Analyzers.Helpers
     internal sealed class SyntaxTreeTokens
     {
         private static readonly SyntaxTreeValueProvider<SyntaxTreeTokens> ValueProvider =
-            new SyntaxTreeValueProvider<SyntaxTreeTokens>(static tree => new SyntaxTreeTokens(tree));
+            new(static tree => new SyntaxTreeTokens(tree));
 
         private readonly SyntaxTree tree;
-        private readonly object gate = new object();
+        private readonly object gate = new();
         private Collected? collected;
 
         /// <summary>
@@ -120,17 +120,11 @@ namespace StyleCop.Analyzers.Helpers
             return new Collected(tokens.ToImmutable(), tokensIncludingStructuredTrivia.ToImmutable());
         }
 
-        private sealed class Collected
+        private sealed class Collected(ImmutableArray<SyntaxToken> tokens, ImmutableArray<SyntaxToken> tokensIncludingStructuredTrivia)
         {
-            public Collected(ImmutableArray<SyntaxToken> tokens, ImmutableArray<SyntaxToken> tokensIncludingStructuredTrivia)
-            {
-                this.Tokens = tokens;
-                this.TokensIncludingStructuredTrivia = tokensIncludingStructuredTrivia;
-            }
+            public ImmutableArray<SyntaxToken> Tokens { get; } = tokens;
 
-            public ImmutableArray<SyntaxToken> Tokens { get; }
-
-            public ImmutableArray<SyntaxToken> TokensIncludingStructuredTrivia { get; }
+            public ImmutableArray<SyntaxToken> TokensIncludingStructuredTrivia { get; } = tokensIncludingStructuredTrivia;
         }
     }
 }

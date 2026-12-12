@@ -126,7 +126,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
                 // The node before the query clause may encompass the entire query clause,
                 // so we need to use the token within that node for the line determination.
-                var location1 = !(parent1 is QueryContinuationSyntax) ? parent1.GetLineSpan() : token1.GetLineSpan();
+                var location1 = parent1 is not QueryContinuationSyntax ? parent1.GetLineSpan() : token1.GetLineSpan();
                 var location2 = parent2.GetLineSpan();
 
                 if (((location2.StartLinePosition.Line - location1.EndLinePosition.Line) > 1)
@@ -140,7 +140,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
                 if (onSameLine
                     && isEnabledSA1104
-                    && !(parent1 is QueryContinuationSyntax)
+                    && parent1 is not QueryContinuationSyntax
                     && parent1.SpansMultipleLines())
                 {
                     context.ReportDiagnostic(Diagnostic.Create(SA1104Descriptor, token2.GetLocation()));

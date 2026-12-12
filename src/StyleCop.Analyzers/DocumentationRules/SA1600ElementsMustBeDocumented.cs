@@ -89,24 +89,12 @@ namespace StyleCop.Analyzers.DocumentationRules
                 return true;
             }
 
-            switch (effectiveAccessibility)
+            return effectiveAccessibility switch
             {
-            case Accessibility.Public:
-            case Accessibility.Protected:
-            case Accessibility.ProtectedOrInternal:
-                // These items are part of the exposed API surface => document if configured
-                return documentationSettings.DocumentExposedElements;
-
-            case Accessibility.ProtectedAndInternal:
-            case Accessibility.Internal:
-                // These items are part of the internal API surface => document if configured
-                return documentationSettings.DocumentInternalElements;
-
-            case Accessibility.NotApplicable:
-            case Accessibility.Private:
-            default:
-                return false;
-            }
+                Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal => documentationSettings.DocumentExposedElements, // These items are part of the exposed API surface => document if configured
+                Accessibility.ProtectedAndInternal or Accessibility.Internal => documentationSettings.DocumentInternalElements, // These items are part of the internal API surface => document if configured
+                _ => false,
+            };
         }
 
         /// <inheritdoc/>

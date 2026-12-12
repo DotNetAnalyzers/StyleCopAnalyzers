@@ -399,39 +399,26 @@ internal static class SettingsFileEditor
         return i;
     }
 
-    private sealed class JsonMemberInfo
+    private sealed class JsonMemberInfo(string name, int keyStart, int valueStart, int valueEnd)
     {
-        public JsonMemberInfo(string name, int keyStart, int valueStart, int valueEnd)
-        {
-            this.Name = name;
-            this.KeyStart = keyStart;
-            this.ValueStart = valueStart;
-            this.ValueEnd = valueEnd;
-        }
+        public string Name { get; } = name;
 
-        public string Name { get; }
+        public int KeyStart { get; } = keyStart;
 
-        public int KeyStart { get; }
+        public int ValueStart { get; } = valueStart;
 
-        public int ValueStart { get; }
-
-        public int ValueEnd { get; }
+        public int ValueEnd { get; } = valueEnd;
     }
 
-    private sealed class JsonObjectInfo
+    private sealed class JsonObjectInfo(int openBrace)
     {
-        public JsonObjectInfo(int openBrace)
-        {
-            this.OpenBrace = openBrace;
-        }
-
-        public int OpenBrace { get; }
+        public int OpenBrace { get; } = openBrace;
 
         public int CloseBrace { get; set; }
 
         public int CommaAfterLastMember { get; set; } = -1;
 
-        public List<JsonMemberInfo> Members { get; } = new List<JsonMemberInfo>();
+        public List<JsonMemberInfo> Members { get; } = [];
 
         public JsonMemberInfo? Find(string name)
         {

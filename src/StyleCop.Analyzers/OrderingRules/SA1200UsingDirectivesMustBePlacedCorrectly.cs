@@ -213,7 +213,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
             CompilationUnitSyntax syntax = (CompilationUnitSyntax)context.Node;
 
-            List<SyntaxNode> usingDirectives = new List<SyntaxNode>();
+            List<SyntaxNode> usingDirectives = [];
             foreach (SyntaxNode child in syntax.ChildNodes())
             {
                 switch (child.Kind())

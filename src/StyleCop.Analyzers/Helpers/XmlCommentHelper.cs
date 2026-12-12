@@ -131,7 +131,7 @@ namespace StyleCop.Analyzers.Helpers
                 return considerEmptyElements;
             }
 
-            return !(xmlSyntax is XmlProcessingInstructionSyntax);
+            return xmlSyntax is not XmlProcessingInstructionSyntax;
         }
 
         /// <summary>
@@ -160,7 +160,7 @@ namespace StyleCop.Analyzers.Helpers
                 return true;
             }
 
-            return !(node is XProcessingInstruction);
+            return node is not XProcessingInstruction;
         }
 
         /// <summary>
@@ -492,32 +492,20 @@ namespace StyleCop.Analyzers.Helpers
 
         private static bool IsInlineElement(string? localName)
         {
-            switch (localName)
+            return localName switch
             {
-            case CXmlTag:
-            case ParamRefXmlTag:
-            case SeeXmlTag:
-            case TypeParamRefXmlTag:
-                return true;
-
-            default:
-                return false;
-            }
+                CXmlTag or ParamRefXmlTag or SeeXmlTag or TypeParamRefXmlTag => true,
+                _ => false,
+            };
         }
 
         private static bool IsBlockElement(string? localName)
         {
-            switch (localName)
+            return localName switch
             {
-            case CodeXmlTag:
-            case ListXmlTag:
-            case NoteXmlTag:
-            case ParaXmlTag:
-                return true;
-
-            default:
-                return false;
-            }
+                CodeXmlTag or ListXmlTag or NoteXmlTag or ParaXmlTag => true,
+                _ => false,
+            };
         }
 
         private static bool HasBaseList(INamedTypeSymbol? typeSymbol, SyntaxNode node)
@@ -527,7 +515,7 @@ namespace StyleCop.Analyzers.Helpers
             {
                 foreach (SyntaxReference reference in typeSymbol.DeclaringSyntaxReferences)
                 {
-                    if (reference.GetSyntax() is BaseTypeDeclarationSyntax { BaseList: { Types: { Count: > 0 } } })
+                    if (reference.GetSyntax() is BaseTypeDeclarationSyntax { BaseList.Types.Count: > 0 })
                     {
                         return true;
                     }
@@ -536,7 +524,7 @@ namespace StyleCop.Analyzers.Helpers
                 return false;
             }
 
-            return node is BaseTypeDeclarationSyntax { BaseList: { Types: { Count: > 0 } } };
+            return node is BaseTypeDeclarationSyntax { BaseList.Types.Count: > 0 };
         }
 
         private static bool HasCrefAttribute(XmlNodeSyntax element)

@@ -79,7 +79,7 @@ namespace StyleCop.Analyzers.OrderingRules
             MemberOrderTraits? previous = null;
             foreach (var member in typeDeclaration.Members)
             {
-                if (!(member is FieldDeclarationSyntax field))
+                if (member is not FieldDeclarationSyntax field)
                 {
                     previous = null;
                     continue;
@@ -110,7 +110,7 @@ namespace StyleCop.Analyzers.OrderingRules
                 }
 
                 precedingPriority = priority;
-                if (!(member is FieldDeclarationSyntax field))
+                if (member is not FieldDeclarationSyntax field)
                 {
                     continue;
                 }

@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace LightJson.Serialization
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System;
     using System.Globalization;
@@ -48,10 +50,8 @@ namespace LightJson.Serialization
                 throw new ArgumentNullException(nameof(source));
             }
 
-            using (var reader = new StringReader(source))
-            {
-                return Parse(reader);
-            }
+            using var reader = new StringReader(source);
+            return Parse(reader);
         }
 
         private string ReadJsonKey()
@@ -70,32 +70,18 @@ namespace LightJson.Serialization
                 return this.ReadNumber();
             }
 
-            switch (next)
+            return next switch
             {
-            case '{':
-                return this.ReadObject();
-
-            case '[':
-                return this.ReadArray();
-
-            case '"':
-                return this.ReadString();
-
-            case '-':
-                return this.ReadNumber();
-
-            case 't':
-            case 'f':
-                return this.ReadBoolean();
-
-            case 'n':
-                return this.ReadNull();
-
-            default:
-                throw new JsonParseException(
-                    ErrorType.InvalidOrUnexpectedCharacter,
-                    this.scanner.Position);
-            }
+                '{' => (JsonValue)this.ReadObject(),
+                '[' => (JsonValue)this.ReadArray(),
+                '"' => (JsonValue)this.ReadString(),
+                '-' => this.ReadNumber(),
+                't' or 'f' => this.ReadBoolean(),
+                'n' => this.ReadNull(),
+                _ => throw new JsonParseException(
+                                    ErrorType.InvalidOrUnexpectedCharacter,
+                                    this.scanner.Position),
+            };
         }
 
         private JsonValue ReadNull()
@@ -250,61 +236,28 @@ namespace LightJson.Serialization
         private int ReadHexDigit()
         {
             var errorPosition = this.scanner.Position;
-            switch (char.ToUpper(this.scanner.Read()))
+            return char.ToUpper(this.scanner.Read()) switch
             {
-            case '0':
-                return 0;
-
-            case '1':
-                return 1;
-
-            case '2':
-                return 2;
-
-            case '3':
-                return 3;
-
-            case '4':
-                return 4;
-
-            case '5':
-                return 5;
-
-            case '6':
-                return 6;
-
-            case '7':
-                return 7;
-
-            case '8':
-                return 8;
-
-            case '9':
-                return 9;
-
-            case 'A':
-                return 10;
-
-            case 'B':
-                return 11;
-
-            case 'C':
-                return 12;
-
-            case 'D':
-                return 13;
-
-            case 'E':
-                return 14;
-
-            case 'F':
-                return 15;
-
-            default:
-                throw new JsonParseException(
-                    ErrorType.InvalidOrUnexpectedCharacter,
-                    errorPosition);
-            }
+                '0' => 0,
+                '1' => 1,
+                '2' => 2,
+                '3' => 3,
+                '4' => 4,
+                '5' => 5,
+                '6' => 6,
+                '7' => 7,
+                '8' => 8,
+                '9' => 9,
+                'A' => 10,
+                'B' => 11,
+                'C' => 12,
+                'D' => 13,
+                'E' => 14,
+                'F' => 15,
+                _ => throw new JsonParseException(
+                                    ErrorType.InvalidOrUnexpectedCharacter,
+                                    errorPosition),
+            };
         }
 
         private char ReadUnicodeLiteral()
@@ -321,7 +274,7 @@ namespace LightJson.Serialization
 
         private JsonObject ReadObject()
         {
-            return this.ReadObject(new JsonObject());
+            return this.ReadObject([]);
         }
 
         private JsonObject ReadObject(JsonObject jsonObject)
@@ -396,7 +349,7 @@ namespace LightJson.Serialization
 
         private JsonArray ReadArray()
         {
-            return this.ReadArray(new JsonArray());
+            return this.ReadArray([]);
         }
 
         private JsonArray ReadArray(JsonArray jsonArray)

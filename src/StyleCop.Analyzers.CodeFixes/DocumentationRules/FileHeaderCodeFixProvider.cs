@@ -204,7 +204,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             sb.Append(" */");
 
             // Get rid of any trailing spaces.
-            var lines = sb.ToString().Split(new string[] { newLineText }, StringSplitOptions.None);
+            var lines = sb.ToString().Split([newLineText], StringSplitOptions.None);
             sb.Clear();
             for (int i = 0; i < lines.Length; i++)
             {
@@ -485,7 +485,9 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             protected override string CodeActionTitle => DocumentationResources.SA1633CodeFix;
 
+#pragma warning disable VSTHRD202 // Remove unnecessary async state machine
             protected override async Task<SyntaxNode?> FixAllInDocumentAsync(FixAllContext fixAllContext, Document document, ImmutableArray<Diagnostic> diagnostics)
+#pragma warning restore VSTHRD202 // Remove unnecessary async state machine
             {
                 if (diagnostics.IsEmpty)
                 {

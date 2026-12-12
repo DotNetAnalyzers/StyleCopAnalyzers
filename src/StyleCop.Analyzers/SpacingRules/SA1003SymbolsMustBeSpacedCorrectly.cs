@@ -296,29 +296,20 @@ namespace StyleCop.Analyzers.SpacingRules
              *
              * if the unary expression is inside parenthesis or an indexer, there should be no leading space
              */
-            var mustHaveLeadingWhitespace = !(unaryExpression.Parent is PrefixUnaryExpressionSyntax)
-                && !(unaryExpression.Parent is CastExpressionSyntax)
+            var mustHaveLeadingWhitespace = unaryExpression.Parent is not PrefixUnaryExpressionSyntax
+                && unaryExpression.Parent is not CastExpressionSyntax
                 && !precedingToken.IsKind(SyntaxKind.OpenParenToken)
                 && !precedingToken.IsKind(SyntaxKind.OpenBracketToken)
                 && !precedingToken.IsKind(SyntaxKindEx.DotDotToken)
                 && !(precedingToken.IsKind(SyntaxKind.OpenBraceToken) && (precedingToken.Parent is InterpolationSyntax));
+            var
 
-            bool analyze;
-            switch (unaryExpression.OperatorToken.Kind())
-            {
-            case SyntaxKind.PlusToken:
-            case SyntaxKind.MinusToken:
-            case SyntaxKind.PlusPlusToken:
-            case SyntaxKind.MinusMinusToken:
                 // These expressions are handled by SA1020, SA1021, SA1022
-                analyze = false;
-                break;
-
-            default:
-                analyze = true;
-                break;
-            }
-
+                analyze = unaryExpression.OperatorToken.Kind() switch
+                {
+                    SyntaxKind.PlusToken or SyntaxKind.MinusToken or SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => false, // These expressions are handled by SA1020, SA1021, SA1022
+                    _ => true,
+                };
             if (analyze)
             {
                 if (followingTrivia.Any(SyntaxKind.SingleLineCommentTrivia) || followingTrivia.Any(SyntaxKind.MultiLineCommentTrivia))
@@ -362,40 +353,15 @@ namespace StyleCop.Analyzers.SpacingRules
             var unaryExpression = (PostfixUnaryExpressionSyntax)context.Node;
             var followingToken = unaryExpression.OperatorToken.GetNextToken();
             var isNullForgivingExpression = unaryExpression.IsKind(SyntaxKindEx.SuppressNullableWarningExpression);
-
-            bool mustHaveTrailingWhitespace;
-            switch (followingToken.Kind())
+            var mustHaveTrailingWhitespace = followingToken.Kind() switch
             {
-            case SyntaxKind.CloseParenToken:
-            case SyntaxKind.CloseBracketToken:
-            case SyntaxKind.SemicolonToken:
-            case SyntaxKind.CommaToken:
-            case SyntaxKind.DotToken:
-            case SyntaxKind.MinusGreaterThanToken:
-            case SyntaxKind.OpenParenToken:
-                mustHaveTrailingWhitespace = false;
-                break;
-
-            case SyntaxKind.OpenBracketToken:
-                mustHaveTrailingWhitespace = !isNullForgivingExpression;
-                break;
-
-            case SyntaxKind.QuestionToken:
-                mustHaveTrailingWhitespace = !(followingToken.Parent is ConditionalAccessExpressionSyntax);
-                break;
-
-            case SyntaxKind.CloseBraceToken:
-                mustHaveTrailingWhitespace = !(followingToken.Parent is InterpolationSyntax);
-                break;
-
-            case SyntaxKind.ColonToken:
-                mustHaveTrailingWhitespace = !(followingToken.Parent is InterpolationFormatClauseSyntax);
-                break;
-
-            default:
-                mustHaveTrailingWhitespace = true;
-                break;
-            }
+                SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.SemicolonToken or SyntaxKind.CommaToken or SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken or SyntaxKind.OpenParenToken => false,
+                SyntaxKind.OpenBracketToken => !isNullForgivingExpression,
+                SyntaxKind.QuestionToken => followingToken.Parent is not ConditionalAccessExpressionSyntax,
+                SyntaxKind.CloseBraceToken => followingToken.Parent is not InterpolationSyntax,
+                SyntaxKind.ColonToken => followingToken.Parent is not InterpolationFormatClauseSyntax,
+                _ => true,
+            };
 
             // Determine if the operator is allowed at the end of a line
             bool allowEndOfLine;
@@ -452,8 +418,8 @@ namespace StyleCop.Analyzers.SpacingRules
             var castExpression = (CastExpressionSyntax)context.Node;
             var precedingToken = castExpression.OpenParenToken.GetPreviousToken();
 
-            var mustHaveLeadingWhitespace = !(castExpression.Parent is PrefixUnaryExpressionSyntax)
-                && !(castExpression.Parent is CastExpressionSyntax)
+            var mustHaveLeadingWhitespace = castExpression.Parent is not PrefixUnaryExpressionSyntax
+                && castExpression.Parent is not CastExpressionSyntax
                 && !precedingToken.IsKind(SyntaxKind.OpenParenToken)
                 && !precedingToken.IsKind(SyntaxKind.OpenBracketToken)
                 && !(precedingToken.IsKind(SyntaxKind.OpenBraceToken) && (precedingToken.Parent is InterpolationSyntax))
@@ -492,7 +458,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void CheckToken(SyntaxNodeAnalysisContext context, SyntaxToken token, bool withLeadingWhitespace, bool allowAtEndOfLine, bool withTrailingWhitespace, string? tokenText = null, bool allowTrailingComment = false)
         {
-            tokenText = tokenText ?? token.Text;
+            tokenText ??= token.Text;
 
             CheckTokenLeadingWhitespace(context, token, withLeadingWhitespace, tokenText);
             CheckTokenTrailingWhitespace(context, token, allowAtEndOfLine, withTrailingWhitespace, tokenText, allowTrailingComment);
@@ -500,7 +466,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void CheckTokenLeadingWhitespace(SyntaxNodeAnalysisContext context, SyntaxToken token, bool withLeadingWhitespace, string? tokenText = null)
         {
-            tokenText = tokenText ?? token.Text;
+            tokenText ??= token.Text;
 
             var precedingToken = token.GetPreviousToken();
             var precedingTriviaList = TriviaHelper.MergeTriviaLists(precedingToken.TrailingTrivia, token.LeadingTrivia);
@@ -531,7 +497,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void CheckTokenTrailingWhitespace(SyntaxNodeAnalysisContext context, SyntaxToken token, bool allowAtEndOfLine, bool withTrailingWhitespace, string? tokenText = null, bool allowTrailingComment = false)
         {
-            tokenText = tokenText ?? token.Text;
+            tokenText ??= token.Text;
 
             var followingToken = token.GetNextToken();
             var followingTriviaList = TriviaHelper.MergeTriviaLists(token.TrailingTrivia, followingToken.LeadingTrivia);

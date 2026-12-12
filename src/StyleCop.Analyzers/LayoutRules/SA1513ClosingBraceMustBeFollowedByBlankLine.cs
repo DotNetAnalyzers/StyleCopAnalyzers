@@ -76,16 +76,10 @@ namespace StyleCop.Analyzers.LayoutRules
             visitor.Visit(syntaxRoot);
         }
 
-        private class BracesVisitor : CSharpSyntaxWalker
+        private class BracesVisitor(SyntaxTreeAnalysisContext context) : CSharpSyntaxWalker(SyntaxWalkerDepth.Token)
         {
-            private readonly SyntaxTreeAnalysisContext context;
-            private readonly Stack<SyntaxToken> bracesStack = new Stack<SyntaxToken>();
-
-            public BracesVisitor(SyntaxTreeAnalysisContext context)
-                : base(SyntaxWalkerDepth.Token)
-            {
-                this.context = context;
-            }
+            private readonly SyntaxTreeAnalysisContext context = context;
+            private readonly Stack<SyntaxToken> bracesStack = new();
 
             public override void VisitToken(SyntaxToken token)
             {

@@ -152,7 +152,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
                     return true;
                 }
 
-                if (!(equalsValueClause.Parent is VariableDeclaratorSyntax variableDeclaratorSyntax) || !(variableDeclaratorSyntax?.Parent is VariableDeclarationSyntax variableDeclarationSyntax))
+                if (equalsValueClause.Parent is not VariableDeclaratorSyntax variableDeclaratorSyntax || variableDeclaratorSyntax?.Parent is not VariableDeclarationSyntax variableDeclarationSyntax)
                 {
                     return false;
                 }
@@ -177,7 +177,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         {
             while (true)
             {
-                if (!(node.Parent is ExpressionSyntax parent))
+                if (node.Parent is not ExpressionSyntax parent)
                 {
                     break;
                 }

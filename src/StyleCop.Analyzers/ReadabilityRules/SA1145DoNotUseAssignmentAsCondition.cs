@@ -25,7 +25,7 @@ internal class SA1145DoNotUseAssignmentAsCondition : DiagnosticAnalyzer
     private static readonly LocalizableString Title = new LocalizableResourceString(nameof(ReadabilityResources.SA1145Title), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString MessageFormat = new LocalizableResourceString(nameof(ReadabilityResources.SA1145MessageFormat), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(ReadabilityResources.SA1145Description), ReadabilityResources.ResourceManager, typeof(ReadabilityResources));
-    private static readonly DiagnosticDescriptor Descriptor = new DiagnosticDescriptor(
+    private static readonly DiagnosticDescriptor Descriptor = new(
         DiagnosticId,
         Title,
         MessageFormat,
@@ -85,33 +85,16 @@ internal class SA1145DoNotUseAssignmentAsCondition : DiagnosticAnalyzer
 
     private static bool IsConditionOrBooleanOperand(SyntaxNode parent, SyntaxNode child)
     {
-        switch (parent.Kind())
+        return parent.Kind() switch
         {
-        case SyntaxKind.LogicalAndExpression:
-        case SyntaxKind.LogicalOrExpression:
-        case SyntaxKind.LogicalNotExpression:
-            return true;
-
-        case SyntaxKind.ConditionalExpression:
-            return ((ConditionalExpressionSyntax)parent).Condition == child;
-
-        case SyntaxKind.IfStatement:
-            return ((IfStatementSyntax)parent).Condition == child;
-
-        case SyntaxKind.WhileStatement:
-            return ((WhileStatementSyntax)parent).Condition == child;
-
-        case SyntaxKind.DoStatement:
-            return ((DoStatementSyntax)parent).Condition == child;
-
-        case SyntaxKind.ForStatement:
-            return ((ForStatementSyntax)parent).Condition == child;
-
-        case SyntaxKind.CatchFilterClause:
-            return ((CatchFilterClauseSyntax)parent).FilterExpression == child;
-
-        default:
-            return false;
-        }
+            SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression or SyntaxKind.LogicalNotExpression => true,
+            SyntaxKind.ConditionalExpression => ((ConditionalExpressionSyntax)parent).Condition == child,
+            SyntaxKind.IfStatement => ((IfStatementSyntax)parent).Condition == child,
+            SyntaxKind.WhileStatement => ((WhileStatementSyntax)parent).Condition == child,
+            SyntaxKind.DoStatement => ((DoStatementSyntax)parent).Condition == child,
+            SyntaxKind.ForStatement => ((ForStatementSyntax)parent).Condition == child,
+            SyntaxKind.CatchFilterClause => ((CatchFilterClauseSyntax)parent).FilterExpression == child,
+            _ => false,
+        };
     }
 }

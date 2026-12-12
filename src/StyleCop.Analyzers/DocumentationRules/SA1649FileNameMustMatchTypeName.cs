@@ -112,7 +112,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                     || node.IsKind(SyntaxKind.NamespaceDeclaration)
                     || node.IsKind(SyntaxKindEx.FileScopedNamespaceDeclaration)).OfType<MemberDeclarationSyntax>())
                 {
-                    if (!(typeDeclaration is BaseTypeDeclarationSyntax) && !typeDeclaration.IsKind(SyntaxKind.DelegateDeclaration))
+                    if (typeDeclaration is not BaseTypeDeclarationSyntax && !typeDeclaration.IsKind(SyntaxKind.DelegateDeclaration))
                     {
                         continue;
                     }
@@ -122,10 +122,7 @@ namespace StyleCop.Analyzers.DocumentationRules
                         continue;
                     }
 
-                    if (firstTypeDeclaration == null)
-                    {
-                        firstTypeDeclaration = typeDeclaration;
-                    }
+                    firstTypeDeclaration ??= typeDeclaration;
 
                     if (IsTopLevelType(typeDeclaration)
                         && IsConfiguredTopLevelType(typeDeclaration, topLevelTypes))
@@ -146,31 +143,22 @@ namespace StyleCop.Analyzers.DocumentationRules
 
             private static bool IsConfiguredTopLevelType(MemberDeclarationSyntax node, ImmutableArray<TopLevelType> topLevelTypes)
             {
-                switch (node.Kind())
+                return node.Kind() switch
                 {
-                case SyntaxKind.ClassDeclaration:
-                case SyntaxKindEx.RecordDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Class);
-                case SyntaxKind.InterfaceDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Interface);
-                case SyntaxKind.StructDeclaration:
-                case SyntaxKindEx.RecordStructDeclaration:
-                case SyntaxKindEx.UnionDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Struct);
-                case SyntaxKind.EnumDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Enum);
-                case SyntaxKind.DelegateDeclaration:
-                    return topLevelTypes.Contains(TopLevelType.Delegate);
-                default:
-                    return false;
-                }
+                    SyntaxKind.ClassDeclaration or SyntaxKindEx.RecordDeclaration => topLevelTypes.Contains(TopLevelType.Class),
+                    SyntaxKind.InterfaceDeclaration => topLevelTypes.Contains(TopLevelType.Interface),
+                    SyntaxKind.StructDeclaration or SyntaxKindEx.RecordStructDeclaration or SyntaxKindEx.UnionDeclaration => topLevelTypes.Contains(TopLevelType.Struct),
+                    SyntaxKind.EnumDeclaration => topLevelTypes.Contains(TopLevelType.Enum),
+                    SyntaxKind.DelegateDeclaration => topLevelTypes.Contains(TopLevelType.Delegate),
+                    _ => false,
+                };
             }
 
             private static bool HasName(MemberDeclarationSyntax node)
             {
                 // A C# 14 extension block is a type declaration without an identifier, so there is no type name for
                 // the file name to match.
-                return !(node is BaseTypeDeclarationSyntax typeDeclaration)
+                return node is not BaseTypeDeclarationSyntax typeDeclaration
                     || !typeDeclaration.Identifier.IsKind(SyntaxKind.None);
             }
         }

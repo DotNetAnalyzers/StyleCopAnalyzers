@@ -77,7 +77,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
 
             var memberAccessExpression = (MemberAccessExpressionSyntax)context.Node;
 
-            if (!(context.SemanticModel.GetSymbolInfo(memberAccessExpression).Symbol is IFieldSymbol fieldSymbol))
+            if (context.SemanticModel.GetSymbolInfo(memberAccessExpression).Symbol is not IFieldSymbol fieldSymbol)
             {
                 return;
             }

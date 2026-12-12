@@ -74,7 +74,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static readonly Action<SyntaxNodeAnalysisContext> AttributeArgumentListAction = HandleAttributeArgumentList;
 
         private static readonly SyntaxKind[] ArgumentExceptionSyntaxKinds =
-        {
+        [
             SyntaxKind.AnonymousMethodExpression,
             SyntaxKind.ParenthesizedLambdaExpression,
             SyntaxKind.SimpleLambdaExpression,
@@ -90,7 +90,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
             SyntaxKind.StringLiteralExpression,
             SyntaxKind.InterpolatedStringExpression,
             SyntaxKindEx.Utf8StringLiteralExpression,
-        };
+        ];
 
         /// <inheritdoc/>
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =

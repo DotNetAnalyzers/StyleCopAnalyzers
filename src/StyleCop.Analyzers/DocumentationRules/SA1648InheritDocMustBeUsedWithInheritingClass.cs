@@ -118,10 +118,8 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static void HandleBaseTypeLikeDeclaration(SyntaxNodeAnalysisContext context)
         {
-            BaseTypeDeclarationSyntax? baseType = context.Node as BaseTypeDeclarationSyntax;
-
             // baseType can be null here if we are looking at a delegate declaration
-            if (baseType != null && baseType.BaseList != null && baseType.BaseList.Types.Any())
+            if (context.Node is BaseTypeDeclarationSyntax baseType && baseType.BaseList != null && baseType.BaseList.Types.Any())
             {
                 return;
             }

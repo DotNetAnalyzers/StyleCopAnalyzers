@@ -65,7 +65,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
         private static readonly Action<SyntaxNodeAnalysisContext> SwitchStatementAction = HandleSwitchStatement;
 
         private static readonly SyntaxKind[] SupportedKinds =
-        {
+        [
             SyntaxKind.ForEachStatement,
             SyntaxKind.ForStatement,
             SyntaxKind.WhileStatement,
@@ -79,7 +79,7 @@ namespace StyleCop.Analyzers.ReadabilityRules
             SyntaxKind.CheckedStatement,
             SyntaxKind.UncheckedStatement,
             SyntaxKind.FixedStatement,
-        };
+        ];
 
         /// <inheritdoc/>
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =

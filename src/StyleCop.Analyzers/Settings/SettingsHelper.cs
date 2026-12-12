@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace StyleCop.Analyzers
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System;
     using System.Collections.Immutable;
@@ -224,7 +226,7 @@ namespace StyleCop.Analyzers
                     var analyzerConfigOptions = options.AnalyzerConfigOptionsProvider().GetOptions(tree);
                     try
                     {
-                        settings = new StyleCopSettings(new JsonObject(), analyzerConfigOptions);
+                        settings = new StyleCopSettings([], analyzerConfigOptions);
                     }
                     catch (InvalidSettingsException) when (failureBehavior == DeserializationFailureBehavior.ReturnDefaultSettings)
                     {
@@ -313,17 +315,11 @@ namespace StyleCop.Analyzers
             return new Lazy<JsonValue>(() => JsonReader.Parse(text.ToString()));
         }
 
-        public class SettingsFile
+        public class SettingsFile(string filePath, Lazy<JsonValue> content)
         {
-            public SettingsFile(string filePath, Lazy<JsonValue> content)
-            {
-                this.FilePath = filePath;
-                this.Content = content;
-            }
+            public string FilePath { get; } = filePath;
 
-            public string FilePath { get; }
-
-            public Lazy<JsonValue> Content { get; }
+            public Lazy<JsonValue> Content { get; } = content;
         }
     }
 }

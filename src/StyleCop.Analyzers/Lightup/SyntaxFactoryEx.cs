@@ -30,10 +30,10 @@ namespace StyleCop.Analyzers.Lightup
         {
             var positionalPatternClauseMethods = typeof(SyntaxFactory).GetTypeInfo().GetDeclaredMethods(nameof(PositionalPatternClause));
             var positionalPatternClauseMethod = positionalPatternClauseMethods.FirstOrDefault(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(SubpatternSyntaxWrapper))));
-            if (positionalPatternClauseMethod is object)
+            if (positionalPatternClauseMethod is not null)
             {
                 var subpatternsParameter = Expression.Parameter(typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>), "subpatterns");
-                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>.UnderlyingList));
+                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
                 Expression<Func<SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, CSharpSyntaxNode>> expression =
                     Expression.Lambda<Func<SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, CSharpSyntaxNode>>(
                         Expression.Call(
@@ -53,13 +53,13 @@ namespace StyleCop.Analyzers.Lightup
                 && method.GetParameters()[0].ParameterType == typeof(SyntaxToken)
                 && method.GetParameters()[1].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(SubpatternSyntaxWrapper)))
                 && method.GetParameters()[2].ParameterType == typeof(SyntaxToken));
-            if (positionalPatternClauseMethod is object)
+            if (positionalPatternClauseMethod is not null)
             {
                 var openParenTokenParameter = Expression.Parameter(typeof(SyntaxToken), "openParenToken");
                 var subpatternsParameter = Expression.Parameter(typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>), "subpatterns");
                 var closeParenTokenParameter = Expression.Parameter(typeof(SyntaxToken), "closeParenToken");
 
-                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>.UnderlyingList));
+                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
 
                 Expression<Func<SyntaxToken, SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, SyntaxToken, CSharpSyntaxNode>> expression =
                     Expression.Lambda<Func<SyntaxToken, SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, SyntaxToken, CSharpSyntaxNode>>(
@@ -82,10 +82,10 @@ namespace StyleCop.Analyzers.Lightup
 
             var propertyPatternClauseMethods = typeof(SyntaxFactory).GetTypeInfo().GetDeclaredMethods(nameof(PropertyPatternClause));
             var propertyPatternClauseMethod = propertyPatternClauseMethods.FirstOrDefault(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(SubpatternSyntaxWrapper))));
-            if (propertyPatternClauseMethod is object)
+            if (propertyPatternClauseMethod is not null)
             {
                 var subpatternsParameter = Expression.Parameter(typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>), "subpatterns");
-                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>.UnderlyingList));
+                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
                 Expression<Func<SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, CSharpSyntaxNode>> expression =
                     Expression.Lambda<Func<SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, CSharpSyntaxNode>>(
                         Expression.Call(
@@ -105,13 +105,13 @@ namespace StyleCop.Analyzers.Lightup
                 && method.GetParameters()[0].ParameterType == typeof(SyntaxToken)
                 && method.GetParameters()[1].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(SubpatternSyntaxWrapper)))
                 && method.GetParameters()[2].ParameterType == typeof(SyntaxToken));
-            if (propertyPatternClauseMethod is object)
+            if (propertyPatternClauseMethod is not null)
             {
                 var openBraceTokenParameter = Expression.Parameter(typeof(SyntaxToken), "openBraceToken");
                 var subpatternsParameter = Expression.Parameter(typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>), "subpatterns");
                 var closeBraceTokenParameter = Expression.Parameter(typeof(SyntaxToken), "closeBraceToken");
 
-                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>.UnderlyingList));
+                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
 
                 Expression<Func<SyntaxToken, SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, SyntaxToken, CSharpSyntaxNode>> expression =
                     Expression.Lambda<Func<SyntaxToken, SeparatedSyntaxListWrapper<SubpatternSyntaxWrapper>?, SyntaxToken, CSharpSyntaxNode>>(
@@ -134,7 +134,7 @@ namespace StyleCop.Analyzers.Lightup
 
             var parenthesizedPatternMethods = typeof(SyntaxFactory).GetTypeInfo().GetDeclaredMethods(nameof(ParenthesizedPattern));
             var parenthesizedPatternMethod = parenthesizedPatternMethods.FirstOrDefault(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == SyntaxWrapperHelper.GetWrappedType(typeof(PatternSyntaxWrapper)));
-            if (parenthesizedPatternMethod is object)
+            if (parenthesizedPatternMethod is not null)
             {
                 var patternParameter = Expression.Parameter(typeof(CSharpSyntaxNode), "pattern");
                 Expression<Func<CSharpSyntaxNode?, CSharpSyntaxNode>> expression =
@@ -156,7 +156,7 @@ namespace StyleCop.Analyzers.Lightup
                 && method.GetParameters()[0].ParameterType == typeof(SyntaxToken)
                 && method.GetParameters()[1].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(SubpatternSyntaxWrapper)))
                 && method.GetParameters()[2].ParameterType == typeof(SyntaxToken));
-            if (parenthesizedPatternMethod is object)
+            if (parenthesizedPatternMethod is not null)
             {
                 var openParenTokenParameter = Expression.Parameter(typeof(SyntaxToken), "openParenToken");
                 var patternParameter = Expression.Parameter(typeof(CSharpSyntaxNode), "pattern");
@@ -183,7 +183,7 @@ namespace StyleCop.Analyzers.Lightup
 
             var tupleElementMethods = typeof(SyntaxFactory).GetTypeInfo().GetDeclaredMethods(nameof(TupleElement));
             var tupleElementMethod = tupleElementMethods.FirstOrDefault(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(TypeSyntax));
-            if (tupleElementMethod is object)
+            if (tupleElementMethod is not null)
             {
                 var typeParameter = Expression.Parameter(typeof(TypeSyntax), "type");
                 Expression<Func<TypeSyntax, CSharpSyntaxNode>> expression =
@@ -198,7 +198,7 @@ namespace StyleCop.Analyzers.Lightup
             }
 
             tupleElementMethod = tupleElementMethods.FirstOrDefault(method => method.GetParameters().Length == 2 && method.GetParameters()[0].ParameterType == typeof(TypeSyntax) && method.GetParameters()[1].ParameterType == typeof(SyntaxToken));
-            if (tupleElementMethod is object)
+            if (tupleElementMethod is not null)
             {
                 var typeParameter = Expression.Parameter(typeof(TypeSyntax), "type");
                 var identifierParameter = Expression.Parameter(typeof(SyntaxToken), "identifier");
@@ -216,7 +216,7 @@ namespace StyleCop.Analyzers.Lightup
 
             var tupleExpressionMethods = typeof(SyntaxFactory).GetTypeInfo().GetDeclaredMethods(nameof(TupleExpression));
             var tupleExpressionMethod = tupleExpressionMethods.FirstOrDefault(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(SeparatedSyntaxList<ArgumentSyntax>));
-            if (tupleExpressionMethod is object)
+            if (tupleExpressionMethod is not null)
             {
                 var argumentsParameter = Expression.Parameter(typeof(SeparatedSyntaxList<ArgumentSyntax>), "arguments");
                 Expression<Func<SeparatedSyntaxList<ArgumentSyntax>, ExpressionSyntax>> expression =
@@ -234,7 +234,7 @@ namespace StyleCop.Analyzers.Lightup
                 && method.GetParameters()[0].ParameterType == typeof(SyntaxToken)
                 && method.GetParameters()[1].ParameterType == typeof(SeparatedSyntaxList<ArgumentSyntax>)
                 && method.GetParameters()[2].ParameterType == typeof(SyntaxToken));
-            if (tupleExpressionMethod is object)
+            if (tupleExpressionMethod is not null)
             {
                 var openParenTokenParameter = Expression.Parameter(typeof(SyntaxToken), "openParenToken");
                 var argumentsParameter = Expression.Parameter(typeof(SeparatedSyntaxList<ArgumentSyntax>), "arguments");
@@ -254,10 +254,10 @@ namespace StyleCop.Analyzers.Lightup
 
             var tupleTypeMethods = typeof(SyntaxFactory).GetTypeInfo().GetDeclaredMethods(nameof(TupleType));
             var tupleTypeMethod = tupleTypeMethods.FirstOrDefault(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(TupleElementSyntaxWrapper))));
-            if (tupleTypeMethod is object)
+            if (tupleTypeMethod is not null)
             {
                 var elementsParameter = Expression.Parameter(typeof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>), "elements");
-                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>.UnderlyingList));
+                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
                 Expression<Func<SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>?, TypeSyntax>> expression =
                     Expression.Lambda<Func<SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>?, TypeSyntax>>(
                         Expression.Call(
@@ -277,13 +277,13 @@ namespace StyleCop.Analyzers.Lightup
                 && method.GetParameters()[0].ParameterType == typeof(SyntaxToken)
                 && method.GetParameters()[1].ParameterType == typeof(SeparatedSyntaxList<>).MakeGenericType(SyntaxWrapperHelper.GetWrappedType(typeof(TupleElementSyntaxWrapper)))
                 && method.GetParameters()[2].ParameterType == typeof(SyntaxToken));
-            if (tupleTypeMethod is object)
+            if (tupleTypeMethod is not null)
             {
                 var openParenTokenParameter = Expression.Parameter(typeof(SyntaxToken), "openParenToken");
                 var elementsParameter = Expression.Parameter(typeof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>), "elements");
                 var closeParenTokenParameter = Expression.Parameter(typeof(SyntaxToken), "closeParenToken");
 
-                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>.UnderlyingList));
+                var underlyingListProperty = typeof(SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>).GetTypeInfo().GetDeclaredProperty(nameof(SeparatedSyntaxListWrapper<>.UnderlyingList));
 
                 Expression<Func<SyntaxToken, SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>?, SyntaxToken, TypeSyntax>> expression =
                     Expression.Lambda<Func<SyntaxToken, SeparatedSyntaxListWrapper<TupleElementSyntaxWrapper>?, SyntaxToken, TypeSyntax>>(

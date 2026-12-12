@@ -36,7 +36,7 @@ internal static class FieldDependencyHelper
 
         if (fieldDeclarations.Count < 2 || fieldNames.Count == 0)
         {
-            return new Dictionary<string, ImmutableHashSet<string>>();
+            return [];
         }
 
         var fieldsWithCandidateInitializers = new List<FieldDeclarationSyntax>();
@@ -60,7 +60,7 @@ internal static class FieldDependencyHelper
 
         if (fieldsWithCandidateInitializers.Count == 0)
         {
-            return new Dictionary<string, ImmutableHashSet<string>>();
+            return [];
         }
 
         var fieldSymbolMap = new Dictionary<ISymbol, string>();
@@ -81,7 +81,7 @@ internal static class FieldDependencyHelper
 
         if (enclosingType == null)
         {
-            return new Dictionary<string, ImmutableHashSet<string>>();
+            return [];
         }
 
         var directDependencies = new Dictionary<string, HashSet<string>>();
@@ -114,7 +114,7 @@ internal static class FieldDependencyHelper
                         {
                             if (fieldSymbolMap.TryGetValue(fieldSymbol, out var targetVarName) && targetVarName != currentVarName)
                             {
-                                deps ??= new HashSet<string>();
+                                deps ??= [];
                                 deps.Add(targetVarName);
                             }
                         }
@@ -130,7 +130,7 @@ internal static class FieldDependencyHelper
 
         if (directDependencies.Count == 0)
         {
-            return new Dictionary<string, ImmutableHashSet<string>>();
+            return [];
         }
 
         var result = new Dictionary<string, ImmutableHashSet<string>>();
@@ -175,7 +175,7 @@ internal static class FieldDependencyHelper
             return false;
         }
 
-        if (!(currentMember is FieldDeclarationSyntax currentField) || !(targetMember is FieldDeclarationSyntax targetField))
+        if (currentMember is not FieldDeclarationSyntax currentField || targetMember is not FieldDeclarationSyntax targetField)
         {
             return false;
         }

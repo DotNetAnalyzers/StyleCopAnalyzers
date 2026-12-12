@@ -58,14 +58,11 @@ namespace StyleCop.Analyzers.Helpers
                     return simpleFileName;
                 }
 
-                switch (convention)
+                return convention switch
                 {
-                case FileNamingConvention.Metadata:
-                    return GetMetadataFileName(typeDeclaration);
-
-                default:
-                    return GetStyleCopFileName(typeDeclaration);
-                }
+                    FileNamingConvention.Metadata => GetMetadataFileName(typeDeclaration),
+                    _ => GetStyleCopFileName(typeDeclaration),
+                };
             }
             else if (declaration is DelegateDeclarationSyntax delegateDeclaration)
             {
@@ -74,14 +71,11 @@ namespace StyleCop.Analyzers.Helpers
                     return simpleFileName;
                 }
 
-                switch (convention)
+                return convention switch
                 {
-                case FileNamingConvention.Metadata:
-                    return GetMetadataFileName(delegateDeclaration);
-
-                default:
-                    return GetStyleCopFileName(delegateDeclaration);
-                }
+                    FileNamingConvention.Metadata => GetMetadataFileName(delegateDeclaration),
+                    _ => GetStyleCopFileName(delegateDeclaration),
+                };
             }
 
             return simpleFileName;

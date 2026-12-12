@@ -61,7 +61,7 @@ namespace StyleCop.Analyzers.LayoutRules
             var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
             var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
             var settings = SettingsHelper.GetStyleCopSettingsInCodeFix(document.Project.AnalyzerOptions, syntaxRoot.SyntaxTree, cancellationToken);
-            if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is StatementSyntax statement))
+            if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not StatementSyntax statement)
             {
                 return document;
             }
@@ -174,20 +174,11 @@ namespace StyleCop.Analyzers.LayoutRules
 
             var newCloseBraceTrailingTrivia = block.CloseBraceToken.TrailingTrivia
                 .WithoutTrailingWhitespace();
-
-            bool addNewLineAfterCloseBrace;
-            switch (block.CloseBraceToken.GetNextToken().Kind())
+            var addNewLineAfterCloseBrace = block.CloseBraceToken.GetNextToken().Kind() switch
             {
-            case SyntaxKind.CloseParenToken:
-            case SyntaxKind.CommaToken:
-            case SyntaxKind.SemicolonToken:
-                addNewLineAfterCloseBrace = false;
-                break;
-            default:
-                addNewLineAfterCloseBrace = (newCloseBraceTrailingTrivia.Count == 0) || !newCloseBraceTrailingTrivia.Last().IsKind(SyntaxKind.EndOfLineTrivia);
-                break;
-            }
-
+                SyntaxKind.CloseParenToken or SyntaxKind.CommaToken or SyntaxKind.SemicolonToken => false,
+                _ => (newCloseBraceTrailingTrivia.Count == 0) || !newCloseBraceTrailingTrivia.Last().IsKind(SyntaxKind.EndOfLineTrivia),
+            };
             if (addNewLineAfterCloseBrace)
             {
                 newCloseBraceTrailingTrivia = newCloseBraceTrailingTrivia.Add(endOfLineTrivia);
@@ -301,7 +292,7 @@ namespace StyleCop.Analyzers.LayoutRules
 
                 foreach (var diagnostic in diagnostics.Sort(DiagnosticComparer.Instance))
                 {
-                    if (!(syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is StatementSyntax statement))
+                    if (syntaxRoot.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not StatementSyntax statement)
                     {
                         continue;
                     }

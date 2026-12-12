@@ -30,11 +30,11 @@ namespace StyleCop.Analyzers.OrderingRules
 
             private readonly SourceMap sourceMap;
 
-            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> systemUsings = new Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>>();
-            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> namespaceUsings = new Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>>();
-            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> aliases = new Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>>();
-            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> systemStaticImports = new Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>>();
-            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> staticImports = new Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>>();
+            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> systemUsings = [];
+            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> namespaceUsings = [];
+            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> aliases = [];
+            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> systemStaticImports = [];
+            private readonly Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> staticImports = [];
 
             public UsingsSorter(StyleCopSettings settings, SemanticModel semanticModel, CompilationUnitSyntax compilationUnit, ImmutableArray<SyntaxTrivia> fileHeader)
             {
@@ -57,7 +57,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
             public List<UsingDirectiveSyntax> GetContainedUsings(TreeTextSpan directiveSpan)
             {
-                List<UsingDirectiveSyntax> result = new List<UsingDirectiveSyntax>();
+                List<UsingDirectiveSyntax> result = [];
                 List<UsingDirectiveSyntax> usingsList;
 
                 if (this.systemUsings.TryGetValue(directiveSpan, out usingsList))
@@ -91,7 +91,7 @@ namespace StyleCop.Analyzers.OrderingRules
             public SyntaxList<UsingDirectiveSyntax> GenerateGroupedUsings(TreeTextSpan directiveSpan, string indentation, SyntaxTrivia endOfLine, bool withLeadingBlankLine, bool withTrailingBlankLine, bool qualifyNames, bool includeGlobal, bool includeLocal, bool expandAliases = false)
             {
                 var usingList = new List<UsingDirectiveSyntax>();
-                List<SyntaxTrivia> triviaToMove = new List<SyntaxTrivia>();
+                List<SyntaxTrivia> triviaToMove = [];
                 int lastGlobalDirective = -1;
 
                 if (includeGlobal)
@@ -146,7 +146,7 @@ namespace StyleCop.Analyzers.OrderingRules
             public SyntaxList<UsingDirectiveSyntax> GenerateGroupedUsings(List<UsingDirectiveSyntax> usingsList, string indentation, SyntaxTrivia endOfLine, bool withLeadingBlankLine, bool withTrailingBlankLine, bool qualifyNames)
             {
                 var usingList = new List<UsingDirectiveSyntax>();
-                List<SyntaxTrivia> triviaToMove = new List<SyntaxTrivia>();
+                List<SyntaxTrivia> triviaToMove = [];
 
                 usingList.AddRange(this.GenerateUsings(this.systemUsings, usingsList, indentation, endOfLine, triviaToMove, qualifyNames, isGlobal: true));
                 usingList.AddRange(this.GenerateUsings(this.namespaceUsings, usingsList, indentation, endOfLine, triviaToMove, qualifyNames, isGlobal: true));
@@ -191,9 +191,34 @@ namespace StyleCop.Analyzers.OrderingRules
                 return SyntaxFactory.List(usingList);
             }
 
+            private static void AddUsingDirective(Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> container, UsingDirectiveSyntax usingDirective, TreeTextSpan containingSpan)
+            {
+                List<UsingDirectiveSyntax> usingList;
+
+                if (!container.TryGetValue(containingSpan, out usingList))
+                {
+                    usingList = [];
+                    container.Add(containingSpan, usingList);
+                }
+
+                usingList.Add(usingDirective);
+            }
+
+            private static List<UsingDirectiveSyntax> FilterRelevantUsings(Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> usingsGroup, List<UsingDirectiveSyntax> usingsList)
+            {
+                List<UsingDirectiveSyntax> groupList;
+
+                if (!usingsGroup.TryGetValue(TreeTextSpan.Empty, out groupList))
+                {
+                    return EmptyUsingsList;
+                }
+
+                return [.. groupList.Where(u => usingsList.Contains(u))];
+            }
+
             private List<UsingDirectiveSyntax> GenerateUsings(Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> usingsGroup, TreeTextSpan directiveSpan, string indentation, SyntaxTrivia endOfLine, List<SyntaxTrivia> triviaToMove, bool qualifyNames, bool isGlobal, bool expandAliases)
             {
-                List<UsingDirectiveSyntax> result = new List<UsingDirectiveSyntax>();
+                List<UsingDirectiveSyntax> result = [];
                 List<UsingDirectiveSyntax> usingsList;
 
                 if (!usingsGroup.TryGetValue(directiveSpan, out usingsList))
@@ -206,9 +231,9 @@ namespace StyleCop.Analyzers.OrderingRules
 
             private List<UsingDirectiveSyntax> GenerateUsings(List<UsingDirectiveSyntax> usingsList, string indentation, SyntaxTrivia endOfLine, List<SyntaxTrivia> triviaToMove, bool qualifyNames, bool isGlobal, bool expandAliases = false)
             {
-                List<UsingDirectiveSyntax> result = new List<UsingDirectiveSyntax>();
+                List<UsingDirectiveSyntax> result = [];
 
-                if (!usingsList.Any())
+                if (usingsList.Count == 0)
                 {
                     return result;
                 }
@@ -225,11 +250,11 @@ namespace StyleCop.Analyzers.OrderingRules
                     List<SyntaxTrivia> leadingTrivia;
                     if ((i == 0) && currentUsing.GetFirstToken().GetPreviousToken().IsMissingOrDefault())
                     {
-                        leadingTrivia = currentUsing.GetLeadingTrivia().Except(this.fileHeader).ToList();
+                        leadingTrivia = [.. currentUsing.GetLeadingTrivia().Except(this.fileHeader)];
                     }
                     else
                     {
-                        leadingTrivia = currentUsing.GetLeadingTrivia().ToList();
+                        leadingTrivia = [.. currentUsing.GetLeadingTrivia()];
                     }
 
                     // when there is a directive trivia, add it (and any trivia before it) to the triviaToMove collection.
@@ -454,7 +479,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
                 case ArrayTypeSyntax arrayType:
                     TypeSyntax elementType = this.QualifyTypeInAliasTarget(arrayType.ElementType);
-                    if (elementType is ArrayTypeSyntax expandedArrayType && !(arrayType.ElementType is ArrayTypeSyntax))
+                    if (elementType is ArrayTypeSyntax expandedArrayType && arrayType.ElementType is not ArrayTypeSyntax)
                     {
                         // An alias to an array type was expanded. The ranks of the outer array come first, so
                         // 'Row[,]' with 'Row = int[]' becomes 'int[,][]'.
@@ -485,7 +510,7 @@ namespace StyleCop.Analyzers.OrderingRules
                 if (name is IdentifierNameSyntax identifierName
                     && this.semanticModel.GetAliasInfo(identifierName, CancellationToken.None) is IAliasSymbol alias
                     && alias.Target is ITypeSymbol aliasTarget
-                    && (!(aliasTarget is INamedTypeSymbol namedTarget) || namedTarget.IsTupleType() || namedTarget.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T))
+                    && (aliasTarget is not INamedTypeSymbol namedTarget || namedTarget.IsTupleType() || namedTarget.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T))
                 {
                     // A reference to an alias of a type that is not written as a name (such as an array, nullable,
                     // or tuple type) is replaced by the target of that alias, since other aliases of the same using
@@ -678,7 +703,7 @@ namespace StyleCop.Analyzers.OrderingRules
 
             private bool StartsWithSystemUsingDirectiveIdentifier(NameSyntax name)
             {
-                if (!(this.semanticModel.GetSymbolInfo(name).Symbol is INamespaceOrTypeSymbol namespaceOrTypeSymbol))
+                if (this.semanticModel.GetSymbolInfo(name).Symbol is not INamespaceOrTypeSymbol namespaceOrTypeSymbol)
                 {
                     return false;
                 }
@@ -706,72 +731,41 @@ namespace StyleCop.Analyzers.OrderingRules
 
                     if (usingDirective.Alias != null)
                     {
-                        this.AddUsingDirective(this.aliases, usingDirective, containingSpan);
+                        AddUsingDirective(this.aliases, usingDirective, containingSpan);
                     }
                     else if (usingDirective.StaticKeyword.IsKind(SyntaxKind.StaticKeyword))
                     {
                         if (this.IsSeparatedStaticSystemUsing(usingDirective))
                         {
-                            this.AddUsingDirective(this.systemStaticImports, usingDirective, containingSpan);
+                            AddUsingDirective(this.systemStaticImports, usingDirective, containingSpan);
                         }
                         else
                         {
-                            this.AddUsingDirective(this.staticImports, usingDirective, containingSpan);
+                            AddUsingDirective(this.staticImports, usingDirective, containingSpan);
                         }
                     }
                     else if (this.IsSeparatedSystemUsing(usingDirective))
                     {
-                        this.AddUsingDirective(this.systemUsings, usingDirective, containingSpan);
+                        AddUsingDirective(this.systemUsings, usingDirective, containingSpan);
                     }
                     else
                     {
-                        this.AddUsingDirective(this.namespaceUsings, usingDirective, containingSpan);
+                        AddUsingDirective(this.namespaceUsings, usingDirective, containingSpan);
                     }
                 }
-            }
-
-            private void AddUsingDirective(Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> container, UsingDirectiveSyntax usingDirective, TreeTextSpan containingSpan)
-            {
-                List<UsingDirectiveSyntax> usingList;
-
-                if (!container.TryGetValue(containingSpan, out usingList))
-                {
-                    usingList = new List<UsingDirectiveSyntax>();
-                    container.Add(containingSpan, usingList);
-                }
-
-                usingList.Add(usingDirective);
             }
 
             private List<UsingDirectiveSyntax> GenerateUsings(Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> usingsGroup, List<UsingDirectiveSyntax> usingsList, string indentation, SyntaxTrivia endOfLine, List<SyntaxTrivia> triviaToMove, bool qualifyNames, bool isGlobal)
             {
-                var filteredUsingsList = this.FilterRelevantUsings(usingsGroup, usingsList);
+                var filteredUsingsList = FilterRelevantUsings(usingsGroup, usingsList);
 
                 return this.GenerateUsings(filteredUsingsList, indentation, endOfLine, triviaToMove, qualifyNames, isGlobal);
             }
 
-            private List<UsingDirectiveSyntax> FilterRelevantUsings(Dictionary<TreeTextSpan, List<UsingDirectiveSyntax>> usingsGroup, List<UsingDirectiveSyntax> usingsList)
+            private sealed class AliasReferenceExpander(SemanticModel semanticModel, string? enclosingNamespaceName) : CSharpSyntaxRewriter
             {
-                List<UsingDirectiveSyntax> groupList;
-
-                if (!usingsGroup.TryGetValue(TreeTextSpan.Empty, out groupList))
-                {
-                    return EmptyUsingsList;
-                }
-
-                return groupList.Where(u => usingsList.Contains(u)).ToList();
-            }
-
-            private sealed class AliasReferenceExpander : CSharpSyntaxRewriter
-            {
-                private readonly SemanticModel semanticModel;
-                private readonly string? enclosingNamespaceName;
-
-                public AliasReferenceExpander(SemanticModel semanticModel, string? enclosingNamespaceName)
-                {
-                    this.semanticModel = semanticModel;
-                    this.enclosingNamespaceName = enclosingNamespaceName;
-                }
+                private readonly SemanticModel semanticModel = semanticModel;
+                private readonly string? enclosingNamespaceName = enclosingNamespaceName;
 
                 public override SyntaxNode VisitIdentifierName(IdentifierNameSyntax node)
                 {
@@ -802,17 +796,12 @@ namespace StyleCop.Analyzers.OrderingRules
 
                 private static bool IsFirstPart(SimpleNameSyntax node)
                 {
-                    switch (node.Parent.Kind())
+                    return node.Parent.Kind() switch
                     {
-                    case SyntaxKind.QualifiedName:
-                        return ((QualifiedNameSyntax)node.Parent).Left == node;
-
-                    case SyntaxKind.AliasQualifiedName:
-                        return false;
-
-                    default:
-                        return true;
-                    }
+                        SyntaxKind.QualifiedName => ((QualifiedNameSyntax)node.Parent).Left == node,
+                        SyntaxKind.AliasQualifiedName => false,
+                        _ => true,
+                    };
                 }
 
                 private static bool IsDeclaredByLocalUsing(IAliasSymbol alias)

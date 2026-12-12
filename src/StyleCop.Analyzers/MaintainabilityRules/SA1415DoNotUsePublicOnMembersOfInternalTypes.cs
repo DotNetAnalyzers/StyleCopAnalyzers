@@ -31,7 +31,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
     private static readonly LocalizableString Description = new LocalizableResourceString(nameof(MaintainabilityResources.SA1415Description), MaintainabilityResources.ResourceManager, typeof(MaintainabilityResources));
 
     private static readonly DiagnosticDescriptor Descriptor =
-        new(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.DisabledByDefault, Description, HelpLink);
+        new DiagnosticDescriptor(DiagnosticId, Title, MessageFormat, AnalyzerCategory.MaintainabilityRules, DiagnosticSeverity.Warning, AnalyzerConstants.DisabledByDefault, Description, HelpLink);
 
     private static readonly ImmutableArray<SyntaxKind> MemberDeclarationKinds =
         SyntaxKinds.BaseTypeDeclaration
@@ -82,7 +82,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
                                     ContainingNamespace:
                                     {
                                         Name: "Microsoft",
-                                        ContainingNamespace: { IsGlobalNamespace: true },
+                                        ContainingNamespace.IsGlobalNamespace: true,
                                     },
                                 },
                             },
@@ -362,29 +362,17 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
             return false;
         }
 
-        switch (symbol)
+        return symbol switch
         {
-        case IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: false):
-            return IsEnumeratorType(method.ReturnType, asyncPattern: false, lookup, cancellationToken);
-
-        case IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: true):
-            return IsEnumeratorType(method.ReturnType, asyncPattern: true, lookup, cancellationToken);
-
-        case IMethodSymbol method when IsMoveNext(method, asyncPattern: false, lookup, cancellationToken):
-            return FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken);
-
-        case IMethodSymbol method when IsMoveNext(method, asyncPattern: true, lookup, cancellationToken):
-            return FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken);
-
-        case IPropertySymbol { Name: "Current", IsIndexer: false }:
-        case IFieldSymbol { Name: "Current" }:
-            return FindMoveNext(containingType, asyncPattern: false, lookup, cancellationToken) is not null
-                || FindMoveNext(containingType, asyncPattern: true, lookup, cancellationToken) is not null
-                || lookup.IsBoundPatternMember(symbol, cancellationToken);
-
-        default:
-            return false;
-        }
+            IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: false) => IsEnumeratorType(method.ReturnType, asyncPattern: false, lookup, cancellationToken),
+            IMethodSymbol method when IsGetEnumeratorPatternMethod(method, asyncPattern: true) => IsEnumeratorType(method.ReturnType, asyncPattern: true, lookup, cancellationToken),
+            IMethodSymbol method when IsMoveNext(method, asyncPattern: false, lookup, cancellationToken) => FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken),
+            IMethodSymbol method when IsMoveNext(method, asyncPattern: true, lookup, cancellationToken) => FindCurrent(containingType) is not null || lookup.IsBoundPatternMember(symbol, cancellationToken),
+            IPropertySymbol { Name: "Current", IsIndexer: false } or IFieldSymbol { Name: "Current" } => FindMoveNext(containingType, asyncPattern: false, lookup, cancellationToken) is not null
+                            || FindMoveNext(containingType, asyncPattern: true, lookup, cancellationToken) is not null
+                            || lookup.IsBoundPatternMember(symbol, cancellationToken),
+            _ => false,
+        };
     }
 
     private static bool IsGetEnumeratorPatternMethod(IMethodSymbol method, bool asyncPattern)
@@ -701,20 +689,13 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
 
     private static ISymbol DefinitionPart(ISymbol symbol)
     {
-        switch (symbol)
+        return symbol switch
         {
-        case IMethodSymbol method when method.PartialDefinitionPart is not null:
-            return method.PartialDefinitionPart;
-
-        case IPropertySymbol property when property.PartialDefinitionPart() is IPropertySymbol definition:
-            return definition;
-
-        case IEventSymbol ev when ev.PartialDefinitionPart() is IEventSymbol definition:
-            return definition;
-
-        default:
-            return symbol;
-        }
+            IMethodSymbol method when method.PartialDefinitionPart is not null => method.PartialDefinitionPart,
+            IPropertySymbol property when property.PartialDefinitionPart() is IPropertySymbol definition => definition,
+            IEventSymbol ev when ev.PartialDefinitionPart() is IEventSymbol definition => definition,
+            _ => symbol,
+        };
     }
 
     private static bool IsInterfaceImplementationOrOverride(ISymbol? symbol)
@@ -878,17 +859,12 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
             return false;
         }
 
-        switch (symbol)
+        return symbol switch
         {
-        case IFieldSymbol field:
-            return !field.IsStatic && !field.IsConst && !field.IsReadOnly;
-
-        case IPropertySymbol property when !property.IsStatic && !property.IsIndexer && property.SetMethod is { } setter:
-            return setter.DeclaredAccessibility is Accessibility.Public or Accessibility.NotApplicable;
-
-        default:
-            return false;
-        }
+            IFieldSymbol field => !field.IsStatic && !field.IsConst && !field.IsReadOnly,
+            IPropertySymbol property when !property.IsStatic && !property.IsIndexer && property.SetMethod is { } setter => setter.DeclaredAccessibility is Accessibility.Public or Accessibility.NotApplicable,
+            _ => false,
+        };
     }
 
     private static bool HasExplicitInterfaceImplementations(ISymbol symbol)
@@ -904,7 +880,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
 
     internal sealed class RequirementContext
     {
-        private readonly Dictionary<Compilation, InheritedImplementationLookup> lookups = new();
+        private readonly Dictionary<Compilation, InheritedImplementationLookup> lookups = [];
 
         public bool MustRemainPublic(Compilation compilation, ISymbol symbol, CancellationToken cancellationToken)
         {
@@ -923,21 +899,16 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
     /// type can use as an implicit implementation. Built once per compilation, and only when a public
     /// member of an internal type survives the cheaper exemptions.
     /// </summary>
-    private sealed class InheritedImplementationLookup
+    private sealed class InheritedImplementationLookup(Compilation compilation)
     {
-        private readonly Compilation compilation;
+        private readonly Compilation compilation = compilation;
         private readonly object gate = new();
         private readonly object extensionGate = new();
-        private readonly Dictionary<ISymbol, bool> results = new();
-        private readonly Dictionary<ISymbol, bool> patternResults = new();
+        private readonly Dictionary<ISymbol, bool> results = [];
+        private readonly Dictionary<ISymbol, bool> patternResults = [];
         private Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>? implementersByBase;
         private HashSet<ISymbol>? boundPatternMembers;
         private List<ISymbol>? extensionAwaitableReceivers;
-
-        public InheritedImplementationLookup(Compilation compilation)
-        {
-            this.compilation = compilation;
-        }
 
         public bool RequiresPublic(ISymbol symbol, CancellationToken cancellationToken)
         {
@@ -1013,7 +984,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
                     var key = baseType.OriginalDefinition;
                     if (!map.TryGetValue(key, out var derivedTypes))
                     {
-                        derivedTypes = new List<INamedTypeSymbol>();
+                        derivedTypes = [];
                         map.Add(key, derivedTypes);
                     }
 
@@ -1088,6 +1059,73 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
             }
 
             return method.Name == "GetEnumerator" && NonReceiverParametersAreEmpty(method);
+        }
+
+        private static void CollectExtensionAwaiters(INamespaceSymbol namespaceSymbol, List<ISymbol> receivers, CancellationToken cancellationToken)
+        {
+            foreach (var member in namespaceSymbol.GetMembers())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                switch (member)
+                {
+                case INamespaceSymbol child:
+                    CollectExtensionAwaiters(child, receivers, cancellationToken);
+                    break;
+
+                case INamedTypeSymbol type:
+                    CollectExtensionAwaiterType(type, receivers, cancellationToken);
+                    break;
+                }
+            }
+        }
+
+        private static void CollectExtensionAwaiterType(INamedTypeSymbol type, List<ISymbol> receivers, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var member in type.GetMembers("GetAwaiter"))
+            {
+                if (member is not IMethodSymbol method
+                    || !method.IsExtensionMethod
+                    || !method.TypeParameters.IsEmpty
+                    || !NonReceiverParametersAreEmpty(method))
+                {
+                    continue;
+                }
+
+                var receiverType = ExtensionReceiverType(method);
+                if (receiverType is null || method.ReturnType is not INamedTypeSymbol awaiterType || !IsAwaiterBool(awaiterType))
+                {
+                    continue;
+                }
+
+                receivers.Add(receiverType);
+            }
+
+            foreach (var nested in type.GetTypeMembers())
+            {
+                CollectExtensionAwaiterType(nested, receivers, cancellationToken);
+            }
+        }
+
+        private static void CollectImplementers(
+            INamespaceSymbol namespaceSymbol,
+            Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> map,
+            CancellationToken cancellationToken)
+        {
+            foreach (var member in namespaceSymbol.GetMembers())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                switch (member)
+                {
+                case INamespaceSymbol child:
+                    CollectImplementers(child, map, cancellationToken);
+                    break;
+
+                case INamedTypeSymbol type:
+                    CollectType(type, map, cancellationToken);
+                    break;
+                }
+            }
         }
 
         private void CollectPatternType(INamedTypeSymbol type, HashSet<ISymbol> members, CancellationToken cancellationToken)
@@ -1189,7 +1227,7 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
                 if (this.implementersByBase is null)
                 {
                     var map = new Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>();
-                    this.CollectImplementers(this.compilation.Assembly.GlobalNamespace, map, cancellationToken);
+                    CollectImplementers(this.compilation.Assembly.GlobalNamespace, map, cancellationToken);
                     this.implementersByBase = map;
                 }
 
@@ -1231,57 +1269,11 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
                 if (this.extensionAwaitableReceivers is null)
                 {
                     var receivers = new List<ISymbol>();
-                    this.CollectExtensionAwaiters(this.compilation.Assembly.GlobalNamespace, receivers, cancellationToken);
+                    CollectExtensionAwaiters(this.compilation.Assembly.GlobalNamespace, receivers, cancellationToken);
                     this.extensionAwaitableReceivers = receivers;
                 }
 
                 return this.extensionAwaitableReceivers;
-            }
-        }
-
-        private void CollectExtensionAwaiters(INamespaceSymbol namespaceSymbol, List<ISymbol> receivers, CancellationToken cancellationToken)
-        {
-            foreach (var member in namespaceSymbol.GetMembers())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                switch (member)
-                {
-                case INamespaceSymbol child:
-                    this.CollectExtensionAwaiters(child, receivers, cancellationToken);
-                    break;
-
-                case INamedTypeSymbol type:
-                    this.CollectExtensionAwaiterType(type, receivers, cancellationToken);
-                    break;
-                }
-            }
-        }
-
-        private void CollectExtensionAwaiterType(INamedTypeSymbol type, List<ISymbol> receivers, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            foreach (var member in type.GetMembers("GetAwaiter"))
-            {
-                if (member is not IMethodSymbol method
-                    || !method.IsExtensionMethod
-                    || !method.TypeParameters.IsEmpty
-                    || !NonReceiverParametersAreEmpty(method))
-                {
-                    continue;
-                }
-
-                var receiverType = ExtensionReceiverType(method);
-                if (receiverType is null || method.ReturnType is not INamedTypeSymbol awaiterType || !IsAwaiterBool(awaiterType))
-                {
-                    continue;
-                }
-
-                receivers.Add(receiverType);
-            }
-
-            foreach (var nested in type.GetTypeMembers())
-            {
-                this.CollectExtensionAwaiterType(nested, receivers, cancellationToken);
             }
         }
 
@@ -1298,27 +1290,6 @@ internal sealed class SA1415DoNotUsePublicOnMembersOfInternalTypes : DiagnosticA
 
                 case INamedTypeSymbol type:
                     this.CollectPatternType(type, members, cancellationToken);
-                    break;
-                }
-            }
-        }
-
-        private void CollectImplementers(
-            INamespaceSymbol namespaceSymbol,
-            Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> map,
-            CancellationToken cancellationToken)
-        {
-            foreach (var member in namespaceSymbol.GetMembers())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                switch (member)
-                {
-                case INamespaceSymbol child:
-                    this.CollectImplementers(child, map, cancellationToken);
-                    break;
-
-                case INamedTypeSymbol type:
-                    CollectType(type, map, cancellationToken);
                     break;
                 }
             }

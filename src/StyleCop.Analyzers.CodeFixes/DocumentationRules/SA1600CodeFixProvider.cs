@@ -134,7 +134,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             var documentationComment =
                 XmlSyntaxFactory.DocumentationComment(
                     newLineText,
-                    documentationNodes.ToArray());
+                    [.. documentationNodes]);
             return await InsertDocumentationCommentAsync(document, root, declaration, leadingTrivia, insertionIndex, documentationComment, newLineText, cancellationToken).ConfigureAwait(false);
         }
 
@@ -179,11 +179,11 @@ namespace StyleCop.Analyzers.DocumentationRules
             }
 
             XmlNodeSyntax[] returnContent =
-            {
+            [
                 XmlSyntaxFactory.Text(DocumentationResources.TaskReturnElementFirstPart),
                 XmlSyntaxFactory.SeeElement(SyntaxFactory.TypeCref(typeName)).WithAdditionalAnnotations(Simplifier.Annotation),
                 XmlSyntaxFactory.Text(DocumentationResources.TaskReturnElementSecondPart),
-            };
+            ];
 
             documentationNodes.Add(XmlSyntaxFactory.NewLine(newLineText));
             documentationNodes.Add(XmlSyntaxFactory.ReturnsElement(returnContent));
@@ -191,7 +191,7 @@ namespace StyleCop.Analyzers.DocumentationRules
             var documentationComment =
                 XmlSyntaxFactory.DocumentationComment(
                     newLineText,
-                    documentationNodes.ToArray());
+                    [.. documentationNodes]);
             return await InsertDocumentationCommentAsync(document, root, methodDeclaration, leadingTrivia, insertionIndex, documentationComment, newLineText, cancellationToken).ConfigureAwait(false);
         }
 

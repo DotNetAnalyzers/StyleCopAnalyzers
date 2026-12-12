@@ -1,7 +1,9 @@
 ﻿// Copyright (c) Tunnel Vision Laboratories, LLC. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace LightJson.Serialization
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 {
     using System.IO;
     using ErrorType = JsonParseException.ErrorType;
@@ -9,19 +11,14 @@ namespace LightJson.Serialization
     /// <summary>
     /// Represents a text scanner that reads one character at a time.
     /// </summary>
-    internal sealed class TextScanner
+    /// <remarks>
+    /// <para>Initializes a new instance of the <see cref="TextScanner"/> class.</para>
+    /// </remarks>
+    /// <param name="reader">The TextReader to read the text.</param>
+    internal sealed class TextScanner(TextReader reader)
     {
-        private readonly TextReader reader;
+        private readonly TextReader reader = reader;
         private TextPosition position;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TextScanner"/> class.
-        /// </summary>
-        /// <param name="reader">The TextReader to read the text.</param>
-        public TextScanner(TextReader reader)
-        {
-            this.reader = reader;
-        }
 
         /// <summary>
         /// Gets the position of the scanner within the text.

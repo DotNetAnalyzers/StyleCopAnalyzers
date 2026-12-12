@@ -117,18 +117,11 @@ namespace StyleCop.Analyzers.SpacingRules
                 allowAtLineEnd = true;
                 allowPrecedingSpace = false;
                 var nextToken = token.GetNextToken();
-                switch (nextToken.Kind())
+                allowTrailingSpace = nextToken.Kind() switch
                 {
-                case SyntaxKindEx.ManagedKeyword:
-                case SyntaxKindEx.UnmanagedKeyword:
-                    allowTrailingSpace = true;
-                    break;
-
-                default:
-                    allowTrailingSpace = false;
-                    break;
-                }
-
+                    SyntaxKindEx.ManagedKeyword or SyntaxKindEx.UnmanagedKeyword => true,
+                    _ => false,
+                };
                 break;
 
             case SyntaxKind.PointerType when token.Parent.Parent.IsKind(SyntaxKindEx.FunctionPointerParameter):
@@ -143,22 +136,11 @@ namespace StyleCop.Analyzers.SpacingRules
                 allowAtLineEnd = true;
                 allowPrecedingSpace = false;
                 nextToken = token.GetNextToken();
-                switch (nextToken.Kind())
+                allowTrailingSpace = nextToken.Kind() switch
                 {
-                case SyntaxKind.OpenBracketToken:
-                case SyntaxKind.OpenParenToken:
-                case SyntaxKind.CloseParenToken:
-                case SyntaxKind.AsteriskToken:
-                case SyntaxKind.SemicolonToken:
-                    // A semicolon can follow a pointer type in a using alias, e.g. 'using unsafe Pointer = int*;'
-                    allowTrailingSpace = false;
-                    break;
-
-                default:
-                    allowTrailingSpace = true;
-                    break;
-                }
-
+                    SyntaxKind.OpenBracketToken or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.AsteriskToken or SyntaxKind.SemicolonToken => false, // A semicolon can follow a pointer type in a using alias, e.g. 'using unsafe Pointer = int*;'
+                    _ => true,
+                };
                 break;
 
             case SyntaxKind.PointerIndirectionExpression:
@@ -166,18 +148,11 @@ namespace StyleCop.Analyzers.SpacingRules
                 allowAtLineEnd = false;
                 allowTrailingSpace = false;
                 var prevToken = token.GetPreviousToken();
-                switch (prevToken.Kind())
+                allowPrecedingSpace = prevToken.Kind() switch
                 {
-                case SyntaxKind.OpenBracketToken:
-                case SyntaxKind.OpenParenToken:
-                case SyntaxKind.CloseParenToken:
-                    allowPrecedingSpace = false;
-                    break;
-                default:
-                    allowPrecedingSpace = true;
-                    break;
-                }
-
+                    SyntaxKind.OpenBracketToken or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => false,
+                    _ => true,
+                };
                 break;
 
             default:

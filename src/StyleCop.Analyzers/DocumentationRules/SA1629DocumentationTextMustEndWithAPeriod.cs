@@ -69,7 +69,7 @@ namespace StyleCop.Analyzers.DocumentationRules
 
         private static readonly ImmutableDictionary<string, string> NoCodeFixProperties = ImmutableDictionary.Create<string, string>().Add(NoCodeFixKey, string.Empty);
         private static readonly ImmutableDictionary<string, string> ReplaceCharFixProperties = ImmutableDictionary.Create<string, string>().Add(ReplaceCharKey, string.Empty);
-        private static readonly char[] WhitespaceChars = new[] { ' ', '\r', '\n' };
+        private static readonly char[] WhitespaceChars = [' ', '\r', '\n'];
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SA1629DocumentationTextMustEndWithAPeriod"/> class.

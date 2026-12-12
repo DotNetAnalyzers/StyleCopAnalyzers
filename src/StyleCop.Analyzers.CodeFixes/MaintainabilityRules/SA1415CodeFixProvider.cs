@@ -256,7 +256,7 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         var document = solution.GetDocument(declaration.SyntaxTree);
         if (document is null)
         {
-            return new List<ISymbol>();
+            return [];
         }
 
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
@@ -685,7 +685,7 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         {
             if (!byTree.TryGetValue(target.SyntaxTree, out var list))
             {
-                list = new List<MemberDeclarationSyntax>();
+                list = [];
                 byTree.Add(target.SyntaxTree, list);
             }
 
@@ -716,7 +716,7 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
                 }
             }
 
-            var newRoot = new DeclarationRewriter(new HashSet<MemberDeclarationSyntax>(pair.Value), keepPublic).Visit(targetRoot);
+            var newRoot = new DeclarationRewriter([.. pair.Value], keepPublic).Visit(targetRoot);
             updated = targetDocument.WithSyntaxRoot(newRoot).Project.Solution;
         }
 
@@ -881,20 +881,13 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
 
     private static ISymbol NormalizePartial(ISymbol symbol)
     {
-        switch (symbol)
+        return symbol switch
         {
-        case IMethodSymbol method when method.PartialDefinitionPart is not null:
-            return method.PartialDefinitionPart;
-
-        case IPropertySymbol property when property.PartialDefinitionPart() is IPropertySymbol definition:
-            return definition;
-
-        case IEventSymbol ev when ev.PartialDefinitionPart() is IEventSymbol definition:
-            return definition;
-
-        default:
-            return symbol;
-        }
+            IMethodSymbol method when method.PartialDefinitionPart is not null => method.PartialDefinitionPart,
+            IPropertySymbol property when property.PartialDefinitionPart() is IPropertySymbol definition => definition,
+            IEventSymbol ev when ev.PartialDefinitionPart() is IEventSymbol definition => definition,
+            _ => symbol,
+        };
     }
 
     private static void AddOtherPartial(ISymbol symbol, List<ISymbol> symbols)
@@ -1118,7 +1111,7 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         if (groups.Count <= 1)
         {
             var only = groups.Count == 1 && groups[0].Keep ? field : (BaseFieldDeclarationSyntax)RewriteMember(field);
-            return new List<MemberDeclarationSyntax> { only };
+            return [only];
         }
 
         var leading = field.GetLeadingTrivia();
@@ -1231,18 +1224,11 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         return SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(eol));
     }
 
-    private readonly struct NodeKey : IEquatable<NodeKey>
+    private readonly struct NodeKey(SyntaxNode node) : IEquatable<NodeKey>
     {
-        private readonly SyntaxTree tree;
-        private readonly int start;
-        private readonly int length;
-
-        public NodeKey(SyntaxNode node)
-        {
-            this.tree = node.SyntaxTree;
-            this.start = node.Span.Start;
-            this.length = node.Span.Length;
-        }
+        private readonly SyntaxTree tree = node.SyntaxTree;
+        private readonly int start = node.Span.Start;
+        private readonly int length = node.Span.Length;
 
         public bool Equals(NodeKey other)
         {
@@ -1266,37 +1252,26 @@ internal sealed class SA1415CodeFixProvider : CodeFixProvider
         }
     }
 
-    private sealed class FieldGroup
+    private sealed class FieldGroup(bool keep)
     {
-        public FieldGroup(bool keep)
-        {
-            this.Keep = keep;
-        }
+        public bool Keep { get; } = keep;
 
-        public bool Keep { get; }
+        public List<VariableDeclaratorSyntax> Variables { get; } = [];
 
-        public List<VariableDeclaratorSyntax> Variables { get; } = new();
-
-        public List<SyntaxToken> Separators { get; } = new();
+        public List<SyntaxToken> Separators { get; } = [];
     }
 
     private sealed class FixPlan
     {
-        public List<MemberDeclarationSyntax> Declarations { get; } = new();
+        public List<MemberDeclarationSyntax> Declarations { get; } = [];
 
-        public Dictionary<MemberDeclarationSyntax, List<string>> KeepPublic { get; } = new();
+        public Dictionary<MemberDeclarationSyntax, List<string>> KeepPublic { get; } = [];
     }
 
-    private sealed class DeclarationRewriter : CSharpSyntaxRewriter
+    private sealed class DeclarationRewriter(HashSet<MemberDeclarationSyntax> rewrites, Dictionary<MemberDeclarationSyntax, List<string>> keepPublic) : CSharpSyntaxRewriter
     {
-        private readonly HashSet<MemberDeclarationSyntax> rewrites;
-        private readonly Dictionary<MemberDeclarationSyntax, List<string>> keepPublic;
-
-        public DeclarationRewriter(HashSet<MemberDeclarationSyntax> rewrites, Dictionary<MemberDeclarationSyntax, List<string>> keepPublic)
-        {
-            this.rewrites = rewrites;
-            this.keepPublic = keepPublic;
-        }
+        private readonly HashSet<MemberDeclarationSyntax> rewrites = rewrites;
+        private readonly Dictionary<MemberDeclarationSyntax, List<string>> keepPublic = keepPublic;
 
         public override SyntaxNode Visit(SyntaxNode node)
         {
