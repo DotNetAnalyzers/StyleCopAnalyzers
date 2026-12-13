@@ -30,3 +30,4 @@ Identifikátor | Název | Popis
 [SA1518](SA1518.md) | UseLineEndingsCorrectlyAtEndOfFile | Konec řádku na konci souboru neodpovídá nastavení projektu.
 [SA1519](SA1519.md) | BracesMustNotBeOmittedFromMultiLineChildStatement | Otevírací a uzavírací složené závorky pro vícenásobný příkaz jazyka C# byly vynechány.
 [SA1520](SA1520.md) | UseBracesConsistently | Otevírací a uzavírací složené závorky konstrukce `if`/`else if`/`else` byly zahrnuty pro některé části, ale vynechány pro jiné.
+[SA1521](SA1521.md) | AttributesMustNotBeFollowedByBlankLine | Za seznamem atributů deklarace typu nebo členu je prázdný řádek.

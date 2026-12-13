@@ -399,4 +399,16 @@
   <data name="SA1520Title" xml:space="preserve">
     <value>Use braces consistently</value>
   </data>
+  <data name="SA1521CodeFix" xml:space="preserve">
+    <value>Remove blank lines after attribute list</value>
+  </data>
+  <data name="SA1521Description" xml:space="preserve">
+    <value>A blank line separates an attribute list from another attribute list or from the rest of its type or member declaration.</value>
+  </data>
+  <data name="SA1521MessageFormat" xml:space="preserve">
+    <value>Attribute lists should not be followed by a blank line</value>
+  </data>
+  <data name="SA1521Title" xml:space="preserve">
+    <value>Attribute lists should not be followed by a blank line</value>
+  </data>
 </root>
