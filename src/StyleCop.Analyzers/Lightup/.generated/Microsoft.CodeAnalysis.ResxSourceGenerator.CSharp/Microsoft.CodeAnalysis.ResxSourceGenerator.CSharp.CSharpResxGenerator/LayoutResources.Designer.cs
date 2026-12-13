@@ -202,6 +202,14 @@ namespace StyleCop.Analyzers.LayoutRules
         public static string @SA1520MessageFormat => GetResourceString("SA1520MessageFormat")!;
         /// <summary>Use braces consistently</summary>
         public static string @SA1520Title => GetResourceString("SA1520Title")!;
+        /// <summary>Remove blank lines after attribute list</summary>
+        public static string @SA1521CodeFix => GetResourceString("SA1521CodeFix")!;
+        /// <summary>A blank line separates an attribute list from another attribute list or from the rest of its type or member declaration.</summary>
+        public static string @SA1521Description => GetResourceString("SA1521Description")!;
+        /// <summary>Attribute lists should not be followed by a blank line</summary>
+        public static string @SA1521MessageFormat => GetResourceString("SA1521MessageFormat")!;
+        /// <summary>Attribute lists should not be followed by a blank line</summary>
+        public static string @SA1521Title => GetResourceString("SA1521Title")!;
 
     }
 }

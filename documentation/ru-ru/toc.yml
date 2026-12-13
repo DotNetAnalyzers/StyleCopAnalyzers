@@ -177,6 +177,7 @@ items:
     - href: SA1518.md
     - href: SA1519.md
     - href: SA1520.md
+    - href: SA1521.md
   - name: Правила документирования
     href: DocumentationRules.md
     items:

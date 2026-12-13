@@ -30,3 +30,4 @@ dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
 [SA1518](SA1518.md) | UseLineEndingsCorrectlyAtEndOfFile | 文件末尾的行结束符与项目设置不一致。
 [SA1519](SA1519.md) | BracesMustNotBeOmittedFromMultiLineChildStatement | 多行 C# 语句的左大括号和右大括号被省略。
 [SA1520](SA1520.md) | UseBracesConsistently | 链式 `if`/`else if`/`else` 结构的某些子句包含左大括号和右大括号，其他子句却省略了它们。
+[SA1521](SA1521.md) | AttributesMustNotBeFollowedByBlankLine | 类型或成员声明的特性列表后有空行。
