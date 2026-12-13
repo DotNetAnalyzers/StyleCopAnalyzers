@@ -621,6 +621,18 @@
   <data name="SA1145Title" xml:space="preserve">
     <value>不要将赋值用作条件</value>
   </data>
+  <data name="SA1146CodeFix" xml:space="preserve">
+    <value>删除与 true 的比较</value>
+  </data>
+  <data name="SA1146Description" xml:space="preserve">
+    <value>如果布尔表达式本身或其取反已足够，就不要将其与 true 进行比较。</value>
+  </data>
+  <data name="SA1146MessageFormat" xml:space="preserve">
+    <value>不要将布尔表达式与 true 进行比较</value>
+  </data>
+  <data name="SA1146Title" xml:space="preserve">
+    <value>不要将布尔表达式与 true 进行比较</value>
+  </data>
   <data name="SX1101CodeFix" xml:space="preserve">
     <value>删除 'this.' 前缀</value>
   </data>

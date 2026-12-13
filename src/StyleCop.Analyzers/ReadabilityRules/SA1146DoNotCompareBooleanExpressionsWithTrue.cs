@@ -30,7 +30,7 @@ internal class SA1146DoNotCompareBooleanExpressionsWithTrue : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         AnalyzerConstants.EnabledByDefault,
         Description,
-        "https://dotnetanalyzers.github.io/StyleCopAnalyzers/ReadabilityRules.html#sa1146-do-not-compare-boolean-expressions-with-true");
+        HelpLinkHelper.GetHelpLink(DiagnosticId));
 
     private static readonly Action<SyntaxNodeAnalysisContext> AnalyzeAction = Analyze;
 

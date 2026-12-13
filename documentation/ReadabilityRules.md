@@ -53,12 +53,4 @@ Identifier | Name | Description
 [SA1143](SA1143.md) | ConditionalExpressionsMustBeFormattedConsistently | A conditional expression does not use a supported single-line or indented multiline layout.
 [SA1144](SA1144.md) | ZeroWidthCharactersInLiteralsMustBeEscaped | A string or character literal contains a zero-width character.
 [SA1145](SA1145.md) | DoNotUseAssignmentAsCondition | An assignment expression is used as a condition or as an operand of a logical operator.
-
-### SA1146: Do not compare Boolean expressions with true
-
-This warning reports `value is true`, `value == true`, `true == value`,
-`value is not true`, and `value != true` when `value` has type `bool`. Use
-`value` for the first three forms and `!value` for the last two. The rule does
-not report comparisons with `false`, `true != value`, nullable Booleans, or
-values merely convertible to `bool`. A fix is not offered when removing the
-comparison would discard comments or directives.
+[SA1146](SA1146.md) | DoNotCompareBooleanExpressionsWithTrue | A Boolean expression is compared with `true`.

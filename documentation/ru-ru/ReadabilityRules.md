@@ -52,3 +52,4 @@ dotnet_analyzer_diagnostic.category-StyleCop.CSharp.ReadabilityRules.severity = 
 [SA1143](SA1143.md) | ConditionalExpressionsMustBeFormattedConsistently | Условное выражение не использует поддерживаемый однострочный или многострочный формат с отступами.
 [SA1144](SA1144.md) | ZeroWidthCharactersInLiteralsMustBeEscaped | Строковый или символьный литерал содержит символ нулевой ширины.
 [SA1145](SA1145.md) | DoNotUseAssignmentAsCondition | Выражение присваивания используется как условие или как операнд логического оператора.
+[SA1146](SA1146.md) | DoNotCompareBooleanExpressionsWithTrue | Логическое выражение сравнивается с `true`.
