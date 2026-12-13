@@ -187,8 +187,10 @@ and analyzer tests to succeed, so the displayed status describes a validated bui
 
 When adding a page, link it from `documentation/toc.yml` or an existing rule-area page so it is discoverable.
 Rule pages use a level-one heading containing the diagnostic ID and a short description (for example, `# SA1000: Keywords should be spaced correctly`), without a rule metadata table.
-For rules introduced after 1.1.118, add a sentence below the heading in each edition linking to the first published release that contains the rule, including prereleases.
 Their sidebar entries specify only `href`, so DocFX uses the page heading as the caption in every edition.
+Below the heading in each edition, link to the first published release in which the rule could report diagnostics, including prereleases and opt-in rules.
+If a rule never reported diagnostics in StyleCop.Analyzers, explain that instead of listing a release.
+
 The root `toc.yml` defines the short top navigation, while `documentation/toc.yml` defines the left sidebar.
 The sidebar TOC is emitted under `_site/navigation` to keep it separate from the top navigation without
 changing documentation page URLs.
