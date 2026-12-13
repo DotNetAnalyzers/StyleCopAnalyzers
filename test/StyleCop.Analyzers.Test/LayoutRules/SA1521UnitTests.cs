@@ -57,6 +57,28 @@ public class SA1521UnitTests
     }
 
     [Fact]
+    public async Task TestBlankLineBeforeInlineBlockCommentAsync()
+    {
+        const string source = /* lang=c#-test */ """
+            [System.Obsolete]
+            [|
+            |]/* explanation */ class C { }
+            """;
+        const string fixedSource = /* lang=c#-test */ """
+            [System.Obsolete]
+            /* explanation */ class C { }
+            """;
+
+        var test = new Verify.CSharpTest
+        {
+            TestCode = source,
+            FixedCode = fixedSource,
+        };
+
+        await test.RunAsync().ConfigureAwait(false);
+    }
+
+    [Fact]
     public async Task TestNoDiagnosticForAdjacentListsOrOtherDeclarationsAsync()
     {
         const string source = /* lang=c#-test */ """
@@ -93,6 +115,11 @@ public class SA1521UnitTests
 
                 // This comment is separated from the attribute.
                 private int field;
+
+                [System.Obsolete]
+
+                /* This comment is also on its own line. */
+                private int otherField;
             }
             """;
 

@@ -65,6 +65,7 @@ internal sealed class SA1521AttributesMustNotBeFollowedByBlankLine : DiagnosticA
         // The bracket's trailing newline belongs to the attribute line. Only remove whole blank lines after it.
         var start = nextToken.FullSpan.Start;
         var end = start;
+        var hasBlockComment = false;
         foreach (var trivia in nextToken.LeadingTrivia)
         {
             switch (trivia.Kind())
@@ -72,7 +73,16 @@ internal sealed class SA1521AttributesMustNotBeFollowedByBlankLine : DiagnosticA
             case SyntaxKind.WhitespaceTrivia:
                 break;
             case SyntaxKind.EndOfLineTrivia:
+                if (hasBlockComment)
+                {
+                    // The block comment does not share the declaration's line.
+                    return;
+                }
+
                 end = trivia.Span.End;
+                break;
+            case SyntaxKind.MultiLineCommentTrivia:
+                hasBlockComment = true;
                 break;
             default:
                 // Leave spacing around standalone comments and directives to the rules that govern them.
