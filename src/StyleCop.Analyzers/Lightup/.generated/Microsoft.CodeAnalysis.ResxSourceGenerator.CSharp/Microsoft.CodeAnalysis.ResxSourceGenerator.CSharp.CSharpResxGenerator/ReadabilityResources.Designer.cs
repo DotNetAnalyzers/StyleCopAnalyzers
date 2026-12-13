@@ -350,6 +350,14 @@ namespace StyleCop.Analyzers.ReadabilityRules
         public static string @SA1145MessageFormat => GetResourceString("SA1145MessageFormat")!;
         /// <summary>Do not use assignment as condition</summary>
         public static string @SA1145Title => GetResourceString("SA1145Title")!;
+        /// <summary>Remove comparison with true</summary>
+        public static string @SA1146CodeFix => GetResourceString("SA1146CodeFix")!;
+        /// <summary>Do not compare a Boolean expression with true when the expression or its negation is sufficient.</summary>
+        public static string @SA1146Description => GetResourceString("SA1146Description")!;
+        /// <summary>Do not compare Boolean expressions with true</summary>
+        public static string @SA1146MessageFormat => GetResourceString("SA1146MessageFormat")!;
+        /// <summary>Do not compare Boolean expressions with true</summary>
+        public static string @SA1146Title => GetResourceString("SA1146Title")!;
         /// <summary>Remove 'this.' prefix</summary>
         public static string @SX1101CodeFix => GetResourceString("SX1101CodeFix")!;
         /// <summary>A call to an instance member of the local class or a base class is prefixed with `this.`.</summary>

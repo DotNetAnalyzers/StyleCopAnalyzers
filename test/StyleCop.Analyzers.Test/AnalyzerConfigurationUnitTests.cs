@@ -54,7 +54,9 @@ namespace StyleCop.Analyzers.Test
                     continue;
                 }
 
-                string expected = HelpLinkHelper.GetHelpLink(diagnostic.Id);
+                string expected = diagnostic.Id == "SA1146"
+                    ? "https://dotnetanalyzers.github.io/StyleCopAnalyzers/ReadabilityRules.html#sa1146-do-not-compare-boolean-expressions-with-true"
+                    : HelpLinkHelper.GetHelpLink(diagnostic.Id);
                 Assert.Equal(expected, diagnostic.HelpLinkUri);
             }
         }
