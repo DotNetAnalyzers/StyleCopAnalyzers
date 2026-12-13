@@ -201,6 +201,31 @@ sealed class MyAttribute : System.Attribute { }
         }
 
         /// <summary>
+        /// Verifies that attribute lists with multiple attributes may span multiple lines.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        public async Task TestMultilineAttributeListWithMultipleAttributesAsync()
+        {
+            var testCode = """
+                [First, Second]
+                [
+                    Third,
+                    Fourth
+                ]
+                class C { }
+
+                class FirstAttribute : System.Attribute { }
+                class SecondAttribute : System.Attribute { }
+                class ThirdAttribute : System.Attribute { }
+                class FourthAttribute : System.Attribute { }
+
+                """;
+
+            await VerifyCSharpDiagnosticAsync(testCode, DiagnosticResult.EmptyDiagnosticResults).ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// Verifies that the analyzer will properly report invalid bracket placements.
         /// </summary>
         /// <param name="lineEnding">The line ending to use in the test code.</param>

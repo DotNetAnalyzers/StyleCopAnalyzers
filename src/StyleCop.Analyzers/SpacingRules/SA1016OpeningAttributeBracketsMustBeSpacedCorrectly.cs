@@ -7,6 +7,7 @@ namespace StyleCop.Analyzers.SpacingRules
     using System.Collections.Immutable;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
+    using Microsoft.CodeAnalysis.CSharp.Syntax;
     using Microsoft.CodeAnalysis.Diagnostics;
     using StyleCop.Analyzers.Helpers;
 
@@ -17,7 +18,8 @@ namespace StyleCop.Analyzers.SpacingRules
     /// <para>A violation of this rule occurs when the spacing around an opening attribute bracket is not
     /// correct.</para>
     ///
-    /// <para>An opening attribute bracket should never be followed by whitespace or be the last token on a line.</para>
+    /// <para>An opening attribute bracket should never be followed by whitespace. For attribute lists with a single
+    /// attribute, it should not be the last token on a line.</para>
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal class SA1016OpeningAttributeBracketsMustBeSpacedCorrectly : DiagnosticAnalyzer
@@ -80,7 +82,11 @@ namespace StyleCop.Analyzers.SpacingRules
 
             if (token.IsLastInLine())
             {
-                context.ReportDiagnostic(Diagnostic.Create(Descriptor, token.GetLocation(), TokenSpacingProperties.RemoveFollowing));
+                if (((AttributeListSyntax)token.Parent).Attributes.Count == 1)
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(Descriptor, token.GetLocation(), TokenSpacingProperties.RemoveFollowing));
+                }
+
                 return;
             }
 
