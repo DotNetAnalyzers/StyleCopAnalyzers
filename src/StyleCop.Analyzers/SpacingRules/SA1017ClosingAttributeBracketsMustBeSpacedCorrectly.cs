@@ -98,7 +98,8 @@ namespace StyleCop.Analyzers.SpacingRules
 #pragma warning restore IDE0079 // Remove unnecessary suppression
             }
 
-            if (token.IsFirstInLine())
+            SyntaxToken precedingToken = token.GetPreviousToken();
+            if (token.IsFirstInLine() || precedingToken.GetEndLine() < token.GetLine())
             {
                 if (((AttributeListSyntax)token.Parent).Attributes.Count == 1)
                 {
@@ -108,7 +109,6 @@ namespace StyleCop.Analyzers.SpacingRules
                 return;
             }
 
-            SyntaxToken precedingToken = token.GetPreviousToken();
             if (!precedingToken.HasTrailingTrivia)
             {
                 return;

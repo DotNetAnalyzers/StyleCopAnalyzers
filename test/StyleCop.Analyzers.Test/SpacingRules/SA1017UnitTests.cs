@@ -123,6 +123,67 @@ sealed class MyAttribute : System.Attribute { }
         }
 
         /// <summary>
+        /// Verifies that a multiline comment before a closing bracket is preserved.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestClosingBracketWithMultilineCommentAsync()
+        {
+            var testCode = """
+                [System.Obsolete /* comment
+                */{|#0:]|}
+                class C { }
+
+                [System.Obsolete /* comment */]
+                class D { }
+
+                [System.Obsolete, System.Serializable /* comment
+                */]
+                class E { }
+
+                """;
+            var test = new CSharpTest { TestCode = testCode, FixedCode = testCode };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0).WithMessage("Closing attribute brackets should not be preceded by a space"));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0).WithMessage("Closing attribute brackets should not be preceded by a space"));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies fix all leaves a bracket after a multiline comment unchanged.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestFixAllWithMultilineCommentAsync()
+        {
+            var testCode = """
+                [System.Obsolete
+                    {|#0:]|}
+                class C { }
+
+                [System.Obsolete /* comment
+                */{|#1:]|}
+                class D { }
+
+                """;
+            var fixedCode = """
+                [System.Obsolete]
+                class C { }
+
+                [System.Obsolete /* comment
+                */{|#1:]|}
+                class D { }
+
+                """;
+            var test = new CSharpTest { TestCode = testCode, FixedCode = fixedCode };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(1));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(1));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// Verifies that directives between an attribute and its closing bracket are preserved.
         /// </summary>
         /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>

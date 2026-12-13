@@ -103,8 +103,7 @@ namespace StyleCop.Analyzers.SpacingRules
                 trivia = token.TrailingTrivia.AddRange(token.GetNextToken().LeadingTrivia);
             }
             else if (diagnostic.Id == SA1017ClosingAttributeBracketsMustBeSpacedCorrectly.DiagnosticId
-                && location == TokenSpacingProperties.LocationPreceding
-                && token.IsFirstInLine())
+                && location == TokenSpacingProperties.LocationPreceding)
             {
                 trivia = token.GetPreviousToken().TrailingTrivia.AddRange(token.LeadingTrivia);
             }
