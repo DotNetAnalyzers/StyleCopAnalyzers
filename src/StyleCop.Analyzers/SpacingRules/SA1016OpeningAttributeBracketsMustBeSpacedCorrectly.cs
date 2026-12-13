@@ -17,8 +17,7 @@ namespace StyleCop.Analyzers.SpacingRules
     /// <para>A violation of this rule occurs when the spacing around an opening attribute bracket is not
     /// correct.</para>
     ///
-    /// <para>An opening attribute bracket should never be followed by whitespace, unless the bracket is the last
-    /// character on the line.</para>
+    /// <para>An opening attribute bracket should never be followed by whitespace or be the last token on a line.</para>
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal class SA1016OpeningAttributeBracketsMustBeSpacedCorrectly : DiagnosticAnalyzer
@@ -81,6 +80,7 @@ namespace StyleCop.Analyzers.SpacingRules
 
             if (token.IsLastInLine())
             {
+                context.ReportDiagnostic(Diagnostic.Create(Descriptor, token.GetLocation(), TokenSpacingProperties.RemoveFollowing));
                 return;
             }
 
