@@ -68,10 +68,11 @@ internal class SA1146CodeFixProvider : CodeFixProvider
     private static async Task<Document> FixAsync(Document document, SyntaxNode node, ExpressionSyntax operand, bool negate, CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        return document.WithSyntaxRoot(root.ReplaceNode(node, CreateReplacement(node, operand, negate)));
+        var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+        return document.WithSyntaxRoot(root.ReplaceNode(node, CreateReplacement(node, operand, negate, semanticModel!, cancellationToken)));
     }
 
-    private static ExpressionSyntax CreateReplacement(SyntaxNode node, ExpressionSyntax operand, bool negate)
+    private static ExpressionSyntax CreateReplacement(SyntaxNode node, ExpressionSyntax operand, bool negate, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
         var unwrapped = operand;
         while (unwrapped is ParenthesizedExpressionSyntax parenthesizedOperand)
@@ -91,7 +92,52 @@ internal class SA1146CodeFixProvider : CodeFixProvider
         ExpressionSyntax replacement = negate
             ? SyntaxFactory.PrefixUnaryExpression(SyntaxKind.LogicalNotExpression, parenthesized)
             : parenthesized;
+        if (!negate && NeedsValueCopy(node, semanticModel, cancellationToken))
+        {
+            replacement = SyntaxFactory.CastExpression(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.BoolKeyword)), parenthesized);
+        }
+
         return replacement.WithTriviaFrom(node);
+    }
+
+    private static bool NeedsValueCopy(SyntaxNode node, SemanticModel semanticModel, CancellationToken cancellationToken)
+    {
+        while (node.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            node = parenthesized;
+        }
+
+        ISymbol? symbol;
+        if (node.Parent is ArgumentSyntax argument && argument.Parent?.Parent is SyntaxNode invocation)
+        {
+            symbol = semanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol;
+        }
+        else if (node.Parent is InitializerExpressionSyntax initializer
+            && (initializer.IsKind(SyntaxKind.CollectionInitializerExpression) || initializer.IsKind(SyntaxKind.ComplexElementInitializerExpression)))
+        {
+            var element = initializer.IsKind(SyntaxKind.ComplexElementInitializerExpression) ? initializer : (ExpressionSyntax)node;
+            symbol = semanticModel.GetCollectionInitializerSymbolInfo(element, cancellationToken).Symbol;
+        }
+        else
+        {
+            return false;
+        }
+
+        var parameters = symbol is IMethodSymbol method ? method.Parameters : (symbol as IPropertySymbol)?.Parameters;
+        if (!parameters.HasValue)
+        {
+            return true;
+        }
+
+        foreach (var parameter in parameters.Value)
+        {
+            if (parameter.RefKind != RefKind.None)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private class FixAll : DocumentBasedFixAllProvider
@@ -101,6 +147,7 @@ internal class SA1146CodeFixProvider : CodeFixProvider
         protected override async Task<SyntaxNode?> FixAllInDocumentAsync(FixAllContext fixAllContext, Document document, ImmutableArray<Diagnostic> diagnostics)
         {
             var root = await document.GetSyntaxRootAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
+            var semanticModel = await document.GetSemanticModelAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
             var nodes = new List<SyntaxNode>();
             foreach (var diagnostic in diagnostics)
             {
@@ -116,7 +163,7 @@ internal class SA1146CodeFixProvider : CodeFixProvider
             {
                 if (SA1146DoNotCompareBooleanExpressionsWithTrue.TryGetOperand(rewritten, out var operand, out var negate))
                 {
-                    return CreateReplacement(rewritten, operand!, negate);
+                    return CreateReplacement(original, operand!, negate, semanticModel!, fixAllContext.CancellationToken);
                 }
 
                 return rewritten;
