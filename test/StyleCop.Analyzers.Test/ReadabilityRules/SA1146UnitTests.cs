@@ -61,6 +61,34 @@ public class SA1146UnitTests
     }
 
     [Fact]
+    public async Task TestArgumentsAndParenthesizedTrueAsync()
+    {
+        var testCode = """
+            class C
+            {
+                void Consume(bool value) { }
+                void M(bool value)
+                {
+                    Consume({|#0:value == (true)|});
+                    Consume({|#1:value != true|});
+                }
+            }
+            """;
+        var fixedCode = """
+            class C
+            {
+                void Consume(bool value) { }
+                void M(bool value)
+                {
+                    Consume(value);
+                    Consume(!value);
+                }
+            }
+            """;
+        await VerifyCSharpFixAsync(testCode, new[] { Diagnostic().WithLocation(0), Diagnostic().WithLocation(1) }, fixedCode).ConfigureAwait(false);
+    }
+
+    [Fact]
     public async Task TestExclusionsAsync()
     {
         var testCode = """

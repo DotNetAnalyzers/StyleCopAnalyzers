@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Simplification;
 using StyleCop.Analyzers.Helpers;
+using StyleCop.Analyzers.Lightup;
 
 /// <summary>
 /// Implements the code fix for <see cref="SA1146DoNotCompareBooleanExpressionsWithTrue"/>.
@@ -32,7 +33,7 @@ internal class SA1146CodeFixProvider : CodeFixProvider
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
         foreach (var diagnostic in context.Diagnostics)
         {
-            var node = root.FindNode(diagnostic.Location.SourceSpan);
+            var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
             if (!SA1146DoNotCompareBooleanExpressionsWithTrue.TryGetOperand(node, out var operand, out var negate)
                 || HasUnsafeTrivia(node, operand!))
             {
@@ -72,6 +73,19 @@ internal class SA1146CodeFixProvider : CodeFixProvider
 
     private static ExpressionSyntax CreateReplacement(SyntaxNode node, ExpressionSyntax operand, bool negate)
     {
+        var unwrapped = operand;
+        while (unwrapped is ParenthesizedExpressionSyntax parenthesizedOperand)
+        {
+            unwrapped = parenthesizedOperand.Expression;
+        }
+
+        if (unwrapped.IsKind(SyntaxKindEx.DefaultLiteralExpression))
+        {
+            var typedDefault = SyntaxFactory.DefaultExpression(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.BoolKeyword)))
+                .WithTriviaFrom(unwrapped);
+            operand = operand == unwrapped ? typedDefault : operand.ReplaceNode(unwrapped, typedDefault);
+        }
+
         var parenthesized = SyntaxFactory.ParenthesizedExpression(operand.WithoutLeadingTrivia().WithoutTrailingTrivia())
             .WithAdditionalAnnotations(Simplifier.Annotation);
         ExpressionSyntax replacement = negate
@@ -90,7 +104,7 @@ internal class SA1146CodeFixProvider : CodeFixProvider
             var nodes = new List<SyntaxNode>();
             foreach (var diagnostic in diagnostics)
             {
-                var node = root.FindNode(diagnostic.Location.SourceSpan);
+                var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
                 if (SA1146DoNotCompareBooleanExpressionsWithTrue.TryGetOperand(node, out var operand, out _)
                     && !HasUnsafeTrivia(node, operand!))
                 {
