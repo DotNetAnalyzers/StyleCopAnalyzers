@@ -18,6 +18,29 @@ namespace StyleCop.Analyzers.Test.SpacingRules
     public class SA1016UnitTests
     {
         /// <summary>
+        /// Verifies that an attribute opening bracket is not the last token on a line.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestOpeningBracketAtEndOfLineAsync()
+        {
+            var testCode = """
+                {|#0:[|}
+                    System.Obsolete]
+                class C { }
+
+                """;
+            var fixedCode = """
+                [System.Obsolete]
+                class C { }
+
+                """;
+
+            await VerifyCSharpFixAsync(testCode, Diagnostic().WithLocation(0), fixedCode).ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// Verifies that the analyzer will properly valid bracket placement.
         /// </summary>
         /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
