@@ -81,6 +81,40 @@ public partial class SA1146CSharp7UnitTests : SA1146UnitTests
     }
 
     [Fact]
+    public async Task TestMemberAccessReceiversPreserveValueAsync()
+    {
+        var testCode = """
+            static class Extensions
+            {
+                public static bool Extension(this in bool first, bool second) => first;
+            }
+            class C
+            {
+                void Test(bool a)
+                {
+                    var instance = ({|#0:a == true|}).Equals(a = false);
+                    var extension = ({|#1:a == true|}).Extension(a = false);
+                }
+            }
+            """;
+        var fixedCode = """
+            static class Extensions
+            {
+                public static bool Extension(this in bool first, bool second) => first;
+            }
+            class C
+            {
+                void Test(bool a)
+                {
+                    var instance = ((bool)a).Equals(a = false);
+                    var extension = ((bool)a).Extension(a = false);
+                }
+            }
+            """;
+        await VerifyCSharpFixAsync(LanguageVersion.CSharp7_2, testCode, new[] { Diagnostic().WithLocation(0), Diagnostic().WithLocation(1) }, fixedCode).ConfigureAwait(false);
+    }
+
+    [Fact]
     public async Task TestCollectionInitializerInArgumentPreservesValueAsync()
     {
         var testCode = """

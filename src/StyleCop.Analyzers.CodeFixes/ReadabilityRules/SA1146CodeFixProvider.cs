@@ -102,9 +102,15 @@ internal class SA1146CodeFixProvider : CodeFixProvider
 
     private static bool NeedsValueCopy(SyntaxNode node, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
-        while (node.Parent is ParenthesizedExpressionSyntax parenthesized)
+        while (node.Parent is ParenthesizedExpressionSyntax
+            || node.Parent?.IsKind(SyntaxKindEx.SuppressNullableWarningExpression) == true)
         {
-            node = parenthesized;
+            node = node.Parent;
+        }
+
+        if (node.Parent is MemberAccessExpressionSyntax memberAccess && memberAccess.Expression == node)
+        {
+            return true;
         }
 
         ISymbol? symbol;
