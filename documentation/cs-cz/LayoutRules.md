@@ -31,3 +31,4 @@ Identifikátor | Název | Popis
 [SA1519](SA1519.md) | BracesMustNotBeOmittedFromMultiLineChildStatement | Otevírací a uzavírací složené závorky pro vícenásobný příkaz jazyka C# byly vynechány.
 [SA1520](SA1520.md) | UseBracesConsistently | Otevírací a uzavírací složené závorky konstrukce `if`/`else if`/`else` byly zahrnuty pro některé části, ale vynechány pro jiné.
 [SA1521](SA1521.md) | AttributesMustNotBeFollowedByBlankLine | Za seznamem atributů deklarace typu nebo členu je prázdný řádek.
+[SA1522](SA1522.md) | ArrowMustNotBeTheLastTokenOnALine | Operátor `=>` člena s tělem výrazu, lambda výrazu nebo větve výrazu switch je posledním tokenem na řádku.

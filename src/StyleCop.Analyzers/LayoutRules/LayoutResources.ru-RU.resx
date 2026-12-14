@@ -298,4 +298,16 @@
   <data name="SA1521Title" xml:space="preserve">
     <value>После списков атрибутов не должно быть пустых строк</value>
   </data>
+  <data name="SA1522CodeFix" xml:space="preserve">
+    <value>Поместить выражение на одну строку с '=&gt;'</value>
+  </data>
+  <data name="SA1522Description" xml:space="preserve">
+    <value>Оператор '=&gt;' члена с телом-выражением, лямбда-выражения или ветви выражения switch является последним токеном в строке.</value>
+  </data>
+  <data name="SA1522MessageFormat" xml:space="preserve">
+    <value>Оператор '=&gt;' не должен быть последним токеном в строке</value>
+  </data>
+  <data name="SA1522Title" xml:space="preserve">
+    <value>Оператор '=&gt;' не должен быть последним токеном в строке</value>
+  </data>
 </root>

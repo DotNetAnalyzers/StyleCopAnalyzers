@@ -306,4 +306,16 @@
   <data name="SA1521Title" xml:space="preserve">
     <value>特性列表后不应有空行</value>
   </data>
+  <data name="SA1522CodeFix" xml:space="preserve">
+    <value>将表达式与“=&gt;”放在同一行</value>
+  </data>
+  <data name="SA1522Description" xml:space="preserve">
+    <value>表达式主体成员、lambda 表达式或 switch 表达式臂的“=&gt;”运算符是其所在行的最后一个标记。</value>
+  </data>
+  <data name="SA1522MessageFormat" xml:space="preserve">
+    <value>“=&gt;”运算符不应是行上的最后一个标记</value>
+  </data>
+  <data name="SA1522Title" xml:space="preserve">
+    <value>“=&gt;”运算符不应是行上的最后一个标记</value>
+  </data>
 </root>

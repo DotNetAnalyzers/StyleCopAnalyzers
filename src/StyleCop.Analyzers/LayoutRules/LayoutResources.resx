@@ -411,4 +411,16 @@
   <data name="SA1521Title" xml:space="preserve">
     <value>Attribute lists should not be followed by a blank line</value>
   </data>
+  <data name="SA1522CodeFix" xml:space="preserve">
+    <value>Place the expression on the same line as '=>'</value>
+  </data>
+  <data name="SA1522Description" xml:space="preserve">
+    <value>The '=>' token of an expression-bodied member, lambda expression, or switch expression arm is the last token on its line.</value>
+  </data>
+  <data name="SA1522MessageFormat" xml:space="preserve">
+    <value>The '=>' token should not be the last token on the line</value>
+  </data>
+  <data name="SA1522Title" xml:space="preserve">
+    <value>Arrow tokens should not be the last token on a line</value>
+  </data>
 </root>

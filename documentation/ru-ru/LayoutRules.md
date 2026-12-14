@@ -31,3 +31,4 @@ dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
 [SA1519](SA1519.md) | BracesMustNotBeOmittedFromMultiLineChildStatement | В многострочной инструкции C# отсутствуют открывающая и закрывающая фигурные скобки.
 [SA1520](SA1520.md) | UseBracesConsistently | В цепочке `if`/`else if`/`else` для некоторых ветвей указаны открывающая и закрывающая фигурные скобки, а для других они опущены.
 [SA1521](SA1521.md) | AttributesMustNotBeFollowedByBlankLine | После списка атрибутов в объявлении типа или члена есть пустая строка.
+[SA1522](SA1522.md) | ArrowMustNotBeTheLastTokenOnALine | Оператор `=>` члена с телом-выражением, лямбда-выражения или ветви выражения switch является последним токеном в строке.
