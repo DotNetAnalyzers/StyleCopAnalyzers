@@ -61,10 +61,22 @@ namespace StyleCop.Analyzers.SpacingRules
         }
 
         /// <inheritdoc/>
-        public override Task RegisterCodeFixesAsync(CodeFixContext context)
+        public override async Task RegisterCodeFixesAsync(CodeFixContext context)
         {
+            SyntaxNode? syntaxRoot = null;
             foreach (var diagnostic in context.Diagnostics)
             {
+                if (diagnostic.Id == SA1016OpeningAttributeBracketsMustBeSpacedCorrectly.DiagnosticId
+                    || diagnostic.Id == SA1017ClosingAttributeBracketsMustBeSpacedCorrectly.DiagnosticId)
+                {
+                    syntaxRoot = syntaxRoot ?? await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+                    var token = syntaxRoot.FindToken(diagnostic.Location.SourceSpan.Start, findInsideTrivia: true);
+                    if (!CanFixAttributeBracket(diagnostic, token))
+                    {
+                        continue;
+                    }
+                }
+
                 context.RegisterCodeFix(
                     CodeAction.Create(
                         SpacingResources.TokenSpacingCodeFix,
@@ -72,8 +84,35 @@ namespace StyleCop.Analyzers.SpacingRules
                         nameof(TokenSpacingCodeFixProvider)),
                     diagnostic);
             }
+        }
 
-            return SpecializedTasks.CompletedTask;
+        private static bool CanFixAttributeBracket(Diagnostic diagnostic, SyntaxToken token)
+        {
+            if (!diagnostic.Properties.TryGetValue(TokenSpacingProperties.ActionKey, out var action)
+                || !diagnostic.Properties.TryGetValue(TokenSpacingProperties.LocationKey, out var location)
+                || action != TokenSpacingProperties.ActionRemove)
+            {
+                return true;
+            }
+
+            SyntaxTriviaList trivia;
+            if (diagnostic.Id == SA1016OpeningAttributeBracketsMustBeSpacedCorrectly.DiagnosticId
+                && location == TokenSpacingProperties.LocationFollowing
+                && token.IsLastInLine())
+            {
+                trivia = token.TrailingTrivia.AddRange(token.GetNextToken().LeadingTrivia);
+            }
+            else if (diagnostic.Id == SA1017ClosingAttributeBracketsMustBeSpacedCorrectly.DiagnosticId
+                && location == TokenSpacingProperties.LocationPreceding)
+            {
+                trivia = token.GetPreviousToken().TrailingTrivia.AddRange(token.LeadingTrivia);
+            }
+            else
+            {
+                return true;
+            }
+
+            return trivia.All(t => t.IsKind(SyntaxKind.WhitespaceTrivia) || t.IsKind(SyntaxKind.EndOfLineTrivia));
         }
 
         private static async Task<Document> GetTransformedDocumentAsync(Document document, Diagnostic diagnostic, CancellationToken cancellationToken)
@@ -95,6 +134,11 @@ namespace StyleCop.Analyzers.SpacingRules
 
         private static void UpdateReplaceMap(Dictionary<SyntaxToken, SyntaxToken> replaceMap, SyntaxToken token, Diagnostic diagnostic)
         {
+            if (!CanFixAttributeBracket(diagnostic, token))
+            {
+                return;
+            }
+
             string location;
             if (!diagnostic.Properties.TryGetValue(TokenSpacingProperties.LocationKey, out location))
             {

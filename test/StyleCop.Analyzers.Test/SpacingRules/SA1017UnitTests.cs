@@ -18,11 +18,36 @@ namespace StyleCop.Analyzers.Test.SpacingRules
     public class SA1017UnitTests
     {
         /// <summary>
-        /// Verifies that the analyzer will properly valid bracket placement.
+        /// Verifies that an attribute closing bracket is not the first token on a line.
+        /// </summary>
+        /// <param name="lineEnding">The line ending to use in the test code.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Theory]
+        [MemberData(nameof(CommonData.EndOfLineSequences), MemberType = typeof(CommonData))]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestClosingBracketAtStartOfLineAsync(string lineEnding)
+        {
+            var testCode = """
+                [System.Obsolete
+                    {|#0:]|}
+                class C { }
+
+                """.ReplaceLineEndings(lineEnding);
+            var fixedCode = """
+                [System.Obsolete]
+                class C { }
+
+                """.ReplaceLineEndings(lineEnding);
+
+            await VerifyCSharpFixAsync(testCode, Diagnostic().WithLocation(0), fixedCode).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies bracket placement, including brackets on a separate line.
         /// </summary>
         /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
         [Fact]
-        public async Task TestValidBracketsAsync()
+        public async Task TestBracketPlacementAsync()
         {
             var testCode = @"
 [System.Obsolete]
@@ -31,13 +56,13 @@ class ClassName
 }
 
 [System.Obsolete
-]
+{|#0:]|}
 class ClassName2
 {
 }
 
 [System.Obsolete
- ]
+ {|#1:]|}
 class ClassName3
 {
 }
@@ -52,7 +77,7 @@ class ClassName5<[MyAttribute] T>
 }
 
 class ClassName6<[MyAttribute
-] T>
+{|#2:]|} T>
 {
     [return: MyAttribute]
     int MethodName([MyAttribute] int x) { return 0; }
@@ -61,6 +86,201 @@ class ClassName6<[MyAttribute
 [System.AttributeUsage(System.AttributeTargets.All)]
 sealed class MyAttribute : System.Attribute { }
 ";
+
+            DiagnosticResult[] expected =
+            {
+                Diagnostic().WithLocation(0),
+                Diagnostic().WithLocation(1),
+                Diagnostic().WithLocation(2),
+            };
+
+            await VerifyCSharpDiagnosticAsync(testCode, expected).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that a comment between an attribute and its closing bracket is preserved.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestClosingBracketWithCommentAsync()
+        {
+            var testCode = """
+                [System.Obsolete // Keep this comment
+                    {|#0:]|}
+                class C { }
+
+                """;
+
+            var test = new CSharpTest
+            {
+                TestCode = testCode,
+                FixedCode = testCode,
+            };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that a multiline comment before a closing bracket is preserved.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestClosingBracketWithMultilineCommentAsync()
+        {
+            var testCode = """
+                [System.Obsolete /* comment
+                */{|#0:]|}
+                class C { }
+
+                [System.Obsolete /* comment */]
+                class D { }
+
+                [System.Obsolete, System.Serializable /* comment
+                */]
+                class E { }
+
+                """;
+            var test = new CSharpTest { TestCode = testCode, FixedCode = testCode };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0).WithMessage("Closing attribute brackets should not be preceded by a space"));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0).WithMessage("Closing attribute brackets should not be preceded by a space"));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies fix all leaves a bracket after a multiline comment unchanged.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestFixAllWithMultilineCommentAsync()
+        {
+            var testCode = """
+                [System.Obsolete
+                    {|#0:]|}
+                class C { }
+
+                [System.Obsolete /* comment
+                */{|#1:]|}
+                class D { }
+
+                """;
+            var fixedCode = """
+                [System.Obsolete]
+                class C { }
+
+                [System.Obsolete /* comment
+                */{|#1:]|}
+                class D { }
+
+                """;
+            var test = new CSharpTest { TestCode = testCode, FixedCode = fixedCode };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(1));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(1));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that directives between an attribute and its closing bracket are preserved.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestClosingBracketWithDirectivesAsync()
+        {
+            var testCode = """
+                [System.Obsolete
+                #if true
+                #endif
+                {|#0:]|}
+                class C { }
+
+                """;
+            var test = new CSharpTest
+            {
+                TestCode = testCode,
+                FixedCode = testCode,
+            };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies fix all leaves comment-separated brackets unchanged.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(810, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/810")]
+        public async Task TestFixAllWithCommentAsync()
+        {
+            var testCode = """
+                [System.Obsolete
+                    {|#0:]|}
+                class C { }
+
+                [System.Obsolete // Keep
+                    {|#1:]|}
+                class D { }
+
+                """;
+            var fixedCode = """
+                [System.Obsolete]
+                class C { }
+
+                [System.Obsolete // Keep
+                    {|#1:]|}
+                class D { }
+
+                """;
+            var test = new CSharpTest { TestCode = testCode, FixedCode = fixedCode };
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(0));
+            test.ExpectedDiagnostics.Add(Diagnostic().WithLocation(1));
+            test.FixedState.ExpectedDiagnostics.Add(Diagnostic().WithLocation(1));
+            await test.RunAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that multiline attribute arguments are permitted.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        public async Task TestMultilineAttributeArgumentsAsync()
+        {
+            var testCode = """
+                [System.Obsolete(
+                    "message")]
+                class C { }
+
+                """;
+
+            await VerifyCSharpDiagnosticAsync(testCode, DiagnosticResult.EmptyDiagnosticResults).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that attribute lists with multiple attributes may span multiple lines.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        public async Task TestMultilineAttributeListWithMultipleAttributesAsync()
+        {
+            var testCode = """
+                [First, Second]
+                [
+                    Third,
+                    Fourth
+                ]
+                class C { }
+
+                class FirstAttribute : System.Attribute { }
+                class SecondAttribute : System.Attribute { }
+                class ThirdAttribute : System.Attribute { }
+                class FourthAttribute : System.Attribute { }
+
+                """;
 
             await VerifyCSharpDiagnosticAsync(testCode, DiagnosticResult.EmptyDiagnosticResults).ConfigureAwait(false);
         }
@@ -224,8 +444,7 @@ class ClassName
 
                     void Method<[My] U>([My][My] int value) { }
 
-                    void MultilineAttribute([My
-                    ] int value) { }
+                    void MultilineAttribute([My] int value) { }
 
                     void Comment([My] /* keep */int value) { }
 
@@ -246,6 +465,7 @@ class ClassName
                 Diagnostic().WithLocation(4).WithMessage("Closing attribute brackets should be followed by a space"),
                 Diagnostic().WithLocation(5).WithMessage("Closing attribute brackets should be followed by a space"),
                 Diagnostic().WithLocation(6).WithMessage("Closing attribute brackets should be followed by a space"),
+                Diagnostic().WithLocation(6).WithMessage("Closing attribute brackets should not be preceded by a space"),
                 Diagnostic().WithLocation(7).WithMessage("Closing attribute brackets should be followed by a space"),
                 Diagnostic().WithLocation(8).WithMessage("Closing attribute brackets should be followed by a space"),
                 Diagnostic().WithLocation(8).WithMessage("Closing attribute brackets should not be preceded by a space"),

@@ -7,6 +7,7 @@ namespace StyleCop.Analyzers.SpacingRules
     using System.Collections.Immutable;
     using Microsoft.CodeAnalysis;
     using Microsoft.CodeAnalysis.CSharp;
+    using Microsoft.CodeAnalysis.CSharp.Syntax;
     using Microsoft.CodeAnalysis.Diagnostics;
     using StyleCop.Analyzers.Helpers;
 
@@ -16,8 +17,8 @@ namespace StyleCop.Analyzers.SpacingRules
     /// <remarks>
     /// <para>A violation of this rule occurs when the spacing around a closing attribute bracket is not correct.</para>
     ///
-    /// <para>A closing attribute bracket should never be preceded by whitespace, unless the bracket is the first
-    /// character on the line.</para>
+    /// <para>A closing attribute bracket should never be preceded by whitespace. For attribute lists with a single
+    /// attribute, it should not be the first token on a line.</para>
     ///
     /// <para>The last attribute bracket on a parameter or type parameter should be followed by whitespace,
     /// unless the parameter declaration continues on the next line.</para>
@@ -97,12 +98,17 @@ namespace StyleCop.Analyzers.SpacingRules
 #pragma warning restore IDE0079 // Remove unnecessary suppression
             }
 
-            if (token.IsFirstInLine())
+            SyntaxToken precedingToken = token.GetPreviousToken();
+            if (token.IsFirstInLine() || precedingToken.GetEndLine() < token.GetLine())
             {
+                if (((AttributeListSyntax)token.Parent).Attributes.Count == 1)
+                {
+                    context.ReportDiagnostic(Diagnostic.Create(Descriptor, token.GetLocation(), TokenSpacingProperties.RemovePreceding));
+                }
+
                 return;
             }
 
-            SyntaxToken precedingToken = token.GetPreviousToken();
             if (!precedingToken.HasTrailingTrivia)
             {
                 return;
