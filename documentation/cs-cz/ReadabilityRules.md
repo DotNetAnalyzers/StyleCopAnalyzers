@@ -52,3 +52,4 @@ Identifikátor | Název | Popis
 [SA1143](SA1143.md) | ConditionalExpressionsMustBeFormattedConsistently | A conditional expression does not use a supported single-line or indented multiline layout.
 [SA1144](SA1144.md) | ZeroWidthCharactersInLiteralsMustBeEscaped | Řetězcový nebo znakový literál obsahuje znak s nulovou šířkou.
 [SA1145](SA1145.md) | DoNotUseAssignmentAsCondition | Výraz přiřazení je použit jako podmínka nebo jako operand logického operátoru.
+[SA1146](SA1146.md) | DoNotCompareBooleanExpressionsWithTrue | Logický výraz se porovnává s hodnotou `true`.

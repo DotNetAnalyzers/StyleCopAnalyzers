@@ -621,6 +621,18 @@
   <data name="SA1145Title" xml:space="preserve">
     <value>Не используйте присваивание в качестве условия</value>
   </data>
+  <data name="SA1146CodeFix" xml:space="preserve">
+    <value>Удалить сравнение с true</value>
+  </data>
+  <data name="SA1146Description" xml:space="preserve">
+    <value>Не сравнивайте выражение типа bool с true, если достаточно самого выражения или его отрицания.</value>
+  </data>
+  <data name="SA1146MessageFormat" xml:space="preserve">
+    <value>Не сравнивайте логические выражения с true</value>
+  </data>
+  <data name="SA1146Title" xml:space="preserve">
+    <value>Не сравнивайте логические выражения с true</value>
+  </data>
   <data name="SX1101CodeFix" xml:space="preserve">
     <value>Удалить префикс 'this.'</value>
   </data>

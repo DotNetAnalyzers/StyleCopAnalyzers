@@ -79,6 +79,7 @@
         <Rule Id="SA1142"  Action="Warning" />          <!-- Refer to tuple fields by name -->
         <Rule Id="SA1144"  Action="Warning" />          <!-- Zero-width characters in literals must be escaped -->
         <Rule Id="SA1145"  Action="Warning" />          <!-- Do not use assignment as condition -->
+        <Rule Id="SA1146"  Action="Warning" />          <!-- Do not compare Boolean expressions with true -->
         <Rule Id="SX1101"  Action="None" />             <!-- Do not prefix local calls with 'this.' -->
     </Rules>
 	

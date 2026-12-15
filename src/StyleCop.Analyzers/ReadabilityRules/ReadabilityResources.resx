@@ -621,6 +621,18 @@
   <data name="SA1145Title" xml:space="preserve">
     <value>Do not use assignment as condition</value>
   </data>
+  <data name="SA1146CodeFix" xml:space="preserve">
+    <value>Remove comparison with true</value>
+  </data>
+  <data name="SA1146Description" xml:space="preserve">
+    <value>Do not compare a Boolean expression with true when the expression or its negation is sufficient.</value>
+  </data>
+  <data name="SA1146MessageFormat" xml:space="preserve">
+    <value>Do not compare Boolean expressions with true</value>
+  </data>
+  <data name="SA1146Title" xml:space="preserve">
+    <value>Do not compare Boolean expressions with true</value>
+  </data>
   <data name="SX1101CodeFix" xml:space="preserve">
     <value>Remove 'this.' prefix</value>
   </data>
