@@ -178,6 +178,7 @@ items:
     - href: SA1519.md
     - href: SA1520.md
     - href: SA1521.md
+    - href: SA1522.md
   - name: Pravidla dokumentace
     href: DocumentationRules.md
     items:

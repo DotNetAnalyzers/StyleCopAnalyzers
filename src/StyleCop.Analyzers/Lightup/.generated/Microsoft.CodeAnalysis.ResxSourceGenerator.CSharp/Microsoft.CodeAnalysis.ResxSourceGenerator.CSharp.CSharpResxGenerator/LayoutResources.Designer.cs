@@ -210,6 +210,14 @@ namespace StyleCop.Analyzers.LayoutRules
         public static string @SA1521MessageFormat => GetResourceString("SA1521MessageFormat")!;
         /// <summary>Attribute lists should not be followed by a blank line</summary>
         public static string @SA1521Title => GetResourceString("SA1521Title")!;
+        /// <summary>Place the next token on the same line as '=&gt;'</summary>
+        public static string @SA1522CodeFix => GetResourceString("SA1522CodeFix")!;
+        /// <summary>The '=&gt;' token of an expression-bodied member, lambda, or switch arm is the last token on its line.</summary>
+        public static string @SA1522Description => GetResourceString("SA1522Description")!;
+        /// <summary>Arrow tokens should not be the last token on a line</summary>
+        public static string @SA1522MessageFormat => GetResourceString("SA1522MessageFormat")!;
+        /// <summary>Arrow tokens should not be the last token on a line</summary>
+        public static string @SA1522Title => GetResourceString("SA1522Title")!;
 
     }
 }
