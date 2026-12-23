@@ -31,3 +31,4 @@ dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
 [SA1519](SA1519.md) | BracesMustNotBeOmittedFromMultiLineChildStatement | 多行 C# 语句的左大括号和右大括号被省略。
 [SA1520](SA1520.md) | UseBracesConsistently | 链式 `if`/`else if`/`else` 结构的某些子句包含左大括号和右大括号，其他子句却省略了它们。
 [SA1521](SA1521.md) | AttributesMustNotBeFollowedByBlankLine | 类型或成员声明的特性列表后有空行。
+[SA1522](SA1522.md) | ArrowTokenMustNotBeTheLastTokenOnTheLine | 表达式主体成员、lambda 或 switch 分支的“=>”标记是其所在行的最后一个标记。

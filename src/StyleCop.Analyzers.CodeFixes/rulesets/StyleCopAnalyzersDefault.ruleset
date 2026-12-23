@@ -166,6 +166,7 @@
         <Rule Id="SA1519"  Action="Warning" />          <!-- Braces should not be omitted from multi-line child statement -->
         <Rule Id="SA1520"  Action="Warning" />          <!-- Use braces consistently -->
         <Rule Id="SA1521"  Action="Warning" />          <!-- Attribute lists should not be followed by a blank line -->
+        <Rule Id="SA1522"  Action="Warning" />          <!-- Arrow tokens should not be the last token on a line -->
     </Rules>
 	
     <Rules AnalyzerId="StyleCop.Analyzers" RuleNamespace="StyleCop.Analyzers.DocumentationRules">
