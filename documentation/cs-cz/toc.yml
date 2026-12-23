@@ -92,6 +92,7 @@ items:
     - href: SA1143.md
     - href: SA1144.md
     - href: SA1145.md
+    - href: SA1146.md
   - name: Pravidla uspořádání
     href: OrderingRules.md
     items:
