@@ -315,9 +315,10 @@ namespace StyleCop.Analyzers.LayoutRules
                 }
             }
 
-            if (token.IsKind(SyntaxKind.CloseBraceToken) && token.Parent.IsKind(SyntaxKindEx.SwitchExpression))
+            if (token.IsKind(SyntaxKind.CloseBraceToken)
+                && (token.Parent.IsKind(SyntaxKindEx.SwitchExpression) || token.Parent.IsKind(SyntaxKindEx.PropertyPatternClause)))
             {
-                // The brace must start its own line, but the expression may continue after it.
+                // The brace must start its own line, but the expression or pattern may continue after it.
                 return;
             }
 

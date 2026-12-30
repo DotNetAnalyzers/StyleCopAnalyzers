@@ -316,5 +316,159 @@ public class TestType
 
             await VerifyCSharpFixAsync(testCode, expectedDiagnostics, fixedCode).ConfigureAwait(false);
         }
+
+        /// <summary>
+        /// Verifies that a multiline property pattern may be continued on the line of its closing brace.
+        /// </summary>
+        /// <param name="continuation">The continuation after the property pattern.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Theory]
+        [InlineData(" item")]
+        [InlineData(" && value != null")]
+        [InlineData(" ? true : false")]
+        [InlineData(" /* comment */ item")]
+        [WorkItem(3319, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/3319")]
+        public async Task TestPropertyPatternContinuationInExpressionAsync(string continuation)
+        {
+            var testCode = $$"""
+                public class TestClass
+                {
+                    public bool Test(object value)
+                    {
+                        return value is TestType
+                        {
+                            A: 1,
+                            B: 2,
+                        }{{continuation}};
+                    }
+                }
+
+                public class TestType
+                {
+                    public int A { get; set; }
+
+                    public int B { get; set; }
+                }
+                """;
+
+            await VerifyCSharpDiagnosticAsync(testCode, DiagnosticResult.EmptyDiagnosticResults).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that a multiline property pattern in a switch may be continued on the line of its closing brace.
+        /// </summary>
+        /// <param name="continuation">The continuation after the property pattern.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Theory]
+        [InlineData("")]
+        [InlineData(" item")]
+        [InlineData(" when value != null")]
+        [InlineData(" item when item.A == 1")]
+        [WorkItem(3319, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/3319")]
+        public async Task TestPropertyPatternContinuationInSwitchAsync(string continuation)
+        {
+            var testCode = $$"""
+                public class TestClass
+                {
+                    public int Test(object value)
+                    {
+                        switch (value)
+                        {
+                            case TestType
+                            {
+                                A: 1,
+                                B: 2,
+                            }{{continuation}}:
+                                return 1;
+                        }
+
+                        return value switch
+                        {
+                            TestType
+                            {
+                                A: 3,
+                                B: 4,
+                            }{{continuation}} => 2,
+                            _ => 3,
+                        };
+                    }
+                }
+
+                public class TestType
+                {
+                    public int A { get; set; }
+
+                    public int B { get; set; }
+                }
+                """;
+
+            await VerifyCSharpDiagnosticAsync(testCode, DiagnosticResult.EmptyDiagnosticResults).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Verifies that the continuation of a property pattern stays on the line of the closing brace when the brace is
+        /// moved to its own line.
+        /// </summary>
+        /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+        [Fact]
+        [WorkItem(3319, "https://github.com/DotNetAnalyzers/StyleCopAnalyzers/issues/3319")]
+        public async Task TestNestedPropertyPatternClosingBracesAsync()
+        {
+            var testCode = """
+                public class TestClass
+                {
+                    public bool Test(object value)
+                    {
+                        return value is TestType
+                        {
+                            A: 1,
+                            Child:
+                            {
+                                A: 2,
+                                Child: null {|#0:}|} {|#1:}|} item && item.A == 1;
+                    }
+                }
+
+                public class TestType
+                {
+                    public int A { get; set; }
+
+                    public TestType Child { get; set; }
+                }
+                """;
+
+            var fixedCode = """
+                public class TestClass
+                {
+                    public bool Test(object value)
+                    {
+                        return value is TestType
+                        {
+                            A: 1,
+                            Child:
+                            {
+                                A: 2,
+                                Child: null
+                            }
+                        } item && item.A == 1;
+                    }
+                }
+
+                public class TestType
+                {
+                    public int A { get; set; }
+
+                    public TestType Child { get; set; }
+                }
+                """;
+
+            DiagnosticResult[] expected =
+            {
+                Diagnostic().WithLocation(0),
+                Diagnostic().WithLocation(1),
+            };
+
+            await VerifyCSharpFixAsync(testCode, expected, fixedCode).ConfigureAwait(false);
+        }
     }
 }
