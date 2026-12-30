@@ -157,12 +157,6 @@ namespace StyleCop.Analyzers.LayoutRules
                 return false;
             }
 
-            private static RecursivePatternSyntaxWrapper FindRecursivePattern(SyntaxToken token)
-            {
-                var recursivePatternSyntax = token.Parent.FirstAncestorOrSelf<SyntaxNode>(static node => RecursivePatternSyntaxWrapper.IsInstance(node));
-                return (RecursivePatternSyntaxWrapper)recursivePatternSyntax;
-            }
-
             private static bool IsPartOf<T>(SyntaxToken token)
             {
                 var result = false;
@@ -191,9 +185,9 @@ namespace StyleCop.Analyzers.LayoutRules
                     return;
                 }
 
-                if (token.Parent.IsKind(SyntaxKindEx.SwitchExpression))
+                if (token.Parent.IsKind(SyntaxKindEx.SwitchExpression) || token.Parent.IsKind(SyntaxKindEx.PropertyPatternClause))
                 {
-                    // Switch expression braces do not delimit statements; the expression can continue after them.
+                    // These braces do not delimit statements; the expression or pattern can continue after them.
                     return;
                 }
 
@@ -295,16 +289,6 @@ namespace StyleCop.Analyzers.LayoutRules
                         || nextToken.IsKind(SyntaxKind.BarBarToken))
                     {
                         // the close brace is followed by a logical operator continuing the same expression
-                        return;
-                    }
-
-                    var recursivePattern = FindRecursivePattern(token);
-                    var nextRecursivePattern = FindRecursivePattern(nextToken);
-                    if (recursivePattern.SyntaxNode != null
-                        && nextRecursivePattern.SyntaxNode == recursivePattern.SyntaxNode
-                        && nextToken.IsKind(SyntaxKind.IdentifierToken))
-                    {
-                        // the close brace is part of a recursive pattern that continues with a designation
                         return;
                     }
 

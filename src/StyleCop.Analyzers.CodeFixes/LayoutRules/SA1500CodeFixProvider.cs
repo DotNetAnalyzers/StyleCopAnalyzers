@@ -155,7 +155,8 @@ namespace StyleCop.Analyzers.LayoutRules
                     }
 
                     // Check if we need to apply a fix after the brace. No fix is needed when:
-                    // - The closing brace belongs to a switch expression and the next token is not another brace being fixed
+                    // - The closing brace belongs to a switch expression or property pattern and the next token is not
+                    //   another brace being fixed
                     // - The closing bracket belongs to a collection expression and the next token is not being fixed
                     // - The closing brace is followed by a semi-colon or closing paren
                     // - The closing brace is the last token in the file
@@ -164,12 +165,13 @@ namespace StyleCop.Analyzers.LayoutRules
                     var nextToken = braceToken.GetNextToken();
                     var nextTokenLine = nextToken.IsKind(SyntaxKind.None) ? -1 : LocationHelpers.GetLineSpan(nextToken).StartLinePosition.Line;
                     var isMultiDimensionArrayInitializer = braceToken.IsKind(SyntaxKind.OpenBraceToken) && braceToken.Parent.IsKind(SyntaxKind.ArrayInitializerExpression) && braceToken.Parent!.Parent.IsKind(SyntaxKind.ArrayInitializerExpression);
+                    var canContinueAfterClosingBrace = braceToken.Parent.IsKind(SyntaxKindEx.SwitchExpression) || braceToken.Parent.IsKind(SyntaxKindEx.PropertyPatternClause);
                     var allowDoWhileOnClosingBrace = settings.LayoutRules.AllowDoWhileOnClosingBrace && nextToken.IsKind(SyntaxKind.WhileKeyword) && (braceToken.Parent?.IsKind(SyntaxKind.Block) ?? false) && (braceToken.Parent!.Parent?.IsKind(SyntaxKind.DoStatement) ?? false);
 
                     if ((nextTokenLine == braceLine) &&
                         (!braceToken.IsKind(SyntaxKind.CloseBracketToken) || braceTokens.Contains(nextToken)) &&
                         (!braceToken.IsKind(SyntaxKind.CloseBraceToken)
-                            || ((!braceToken.Parent.IsKind(SyntaxKindEx.SwitchExpression) || braceTokens.Contains(nextToken))
+                            || ((!canContinueAfterClosingBrace || braceTokens.Contains(nextToken))
                                 && !IsValidFollowingToken(nextToken))) &&
                         !isMultiDimensionArrayInitializer &&
                         !allowDoWhileOnClosingBrace)
